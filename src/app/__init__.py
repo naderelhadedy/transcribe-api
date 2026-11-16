@@ -1,0 +1,1 @@
+"""Authenticated transcription application."""
