@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transcribe-api"
+version = "0.1.0"
+description = "Authenticated speech-to-text API backed by vLLM"
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.scripts]
+transcribe-api = "app.main:main"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+where = ["src"]
