@@ -46,6 +46,13 @@ variable "vllm_port" {
   default     = 8000
 }
 
+variable "hf_token" {
+  description = "Hugging Face read-only token for the gated model. Set it with the TF_VAR_hf_token environment variable; never in a file."
+  type        = string
+  sensitive   = true # hidden in plan/apply output
+  ephemeral   = true # never saved in the plan or the state
+}
+
 variable "project_name" {
   description = "Project name, used in resource names and the project tag."
   type        = string
