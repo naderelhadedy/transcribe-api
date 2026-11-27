@@ -53,6 +53,12 @@ variable "hf_token" {
   ephemeral   = true # never saved in the plan or the state
 }
 
+variable "hf_token_version" {
+  description = "Bump this (1 -> 2 -> ...) to push a new hf_token to Parameter Store. Terraform cannot see the stored value, so it only re-sends it when this number changes."
+  type        = number
+  default     = 1
+}
+
 variable "project_name" {
   description = "Project name, used in resource names and the project tag."
   type        = string
