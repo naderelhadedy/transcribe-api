@@ -40,6 +40,12 @@ variable "app_port" {
   default     = 8000
 }
 
+variable "vllm_port" {
+  description = "Port the vLLM server listens on, on the GPU instance."
+  type        = number
+  default     = 8000
+}
+
 variable "project_name" {
   description = "Project name, used in resource names and the project tag."
   type        = string
