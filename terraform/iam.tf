@@ -13,3 +13,20 @@ resource "aws_iam_role" "gpu" {
     }]
   })
 }
+
+# What the role may do: read exactly one parameter, the HF token. Nothing else.
+# No kms:Decrypt needed: the parameter uses the AWS-managed key (aws/ssm), whose key
+# policy already lets account principals decrypt through SSM.
+resource "aws_iam_role_policy" "gpu_read_hf_token" {
+  name = "read-hf-token"
+  role = aws_iam_role.gpu.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "ssm:GetParameter"
+      Resource = aws_ssm_parameter.hf_token.arn
+    }]
+  })
+}
