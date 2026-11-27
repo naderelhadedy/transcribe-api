@@ -25,3 +25,13 @@ resource "aws_subnet" "public" {
     Name = "${var.project_name}-public"
   }
 }
+
+# Connects the VPC to the internet, in both directions: clients reach the app
+# instance through it, and both instances download images and model weights through it.
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "${var.project_name}-igw"
+  }
+}
