@@ -30,3 +30,9 @@ resource "aws_iam_role_policy" "gpu_read_hf_token" {
     }]
   })
 }
+
+# Wrapper that lets an EC2 instance wear the role. The GPU instance will reference this.
+resource "aws_iam_instance_profile" "gpu" {
+  name = "${var.project_name}-gpu"
+  role = aws_iam_role.gpu.name
+}
