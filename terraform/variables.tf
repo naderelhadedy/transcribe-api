@@ -22,6 +22,24 @@ variable "availability_zone" {
   default     = "us-east-1a"
 }
 
+variable "ingress_cidr" {
+  description = "IP range allowed to call the app on port 8000. 0.0.0.0/0 = anyone (short-lived testing over plain HTTP); use \"x.x.x.x/32\" to allow a single IP."
+  type        = string
+  default     = "0.0.0.0/0"
+}
+
+variable "egress_cidr" {
+  description = "Where instances may connect outbound. Keep 0.0.0.0/0 unless you add a proxy."
+  type        = string
+  default     = "0.0.0.0/0"
+}
+
+variable "app_port" {
+  description = "Port the FastAPI app listens on."
+  type        = number
+  default     = 8000
+}
+
 variable "project_name" {
   description = "Project name, used in resource names and the project tag."
   type        = string
