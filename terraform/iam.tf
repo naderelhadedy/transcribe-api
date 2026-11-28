@@ -2,7 +2,7 @@
 # the trust policy below only says EC2 instances may use (assume) this role.
 resource "aws_iam_role" "gpu" {
   name        = "${var.project_name}-gpu"
-  description = "Role for the GPU instance: read the HF token from Parameter Store"
+  description = "Role for the GPU instance: read the HF token from Parameter Store, managed through SSM"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -14,7 +14,8 @@ resource "aws_iam_role" "gpu" {
   })
 }
 
-# What the role may do: read exactly one parameter, the HF token. Nothing else.
+# Lets the role read the HF token parameter. (The SSM managed policy below also
+# allows reading parameters in general; this one states the token access explicitly.)
 # No kms:Decrypt needed: the parameter uses the AWS-managed key (aws/ssm), whose key
 # policy already lets account principals decrypt through SSM.
 resource "aws_iam_role_policy" "gpu_read_hf_token" {
@@ -29,6 +30,14 @@ resource "aws_iam_role_policy" "gpu_read_hf_token" {
       Resource = aws_ssm_parameter.hf_token.arn
     }]
   })
+}
+
+# AWS-managed policy that lets the SSM Agent on the instance register with Systems
+# Manager and receive Run Commands and Session Manager sessions. This is how deploys
+# (and debugging) reach the instance, with no SSH key and no open inbound port.
+resource "aws_iam_role_policy_attachment" "gpu_ssm" {
+  role       = aws_iam_role.gpu.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 # Wrapper that lets an EC2 instance wear the role. The GPU instance will reference this.
