@@ -45,3 +45,32 @@ resource "aws_iam_instance_profile" "gpu" {
   name = "${var.project_name}-gpu"
   role = aws_iam_role.gpu.name
 }
+
+# Identity for the app instance. It is only meant to be managed through SSM, so
+# deploys and debugging can reach it.
+resource "aws_iam_role" "app" {
+  name        = "${var.project_name}-app"
+  description = "Role for the app instance: managed through SSM"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+# Same AWS-managed SSM policy as the GPU role: SSM Agent registration, Run Command
+# and Session Manager.
+resource "aws_iam_role_policy_attachment" "app_ssm" {
+  role       = aws_iam_role.app.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+# Wrapper that lets the app instance wear the role.
+resource "aws_iam_instance_profile" "app" {
+  name = "${var.project_name}-app"
+  role = aws_iam_role.app.name
+}
