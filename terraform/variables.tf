@@ -58,6 +58,18 @@ variable "gpu_disk_size_gb" {
   default     = 100
 }
 
+variable "app_instance_type" {
+  description = "Instance type for the FastAPI app. CPU only; must fit the Standard vCPU quota."
+  type        = string
+  default     = "t3.small"
+}
+
+variable "app_disk_size_gb" {
+  description = "Root disk size of the app instance, in GB. The Ubuntu AMI needs at least 8."
+  type        = number
+  default     = 20
+}
+
 variable "hf_token" {
   description = "Hugging Face read-only token for the gated model. Set it with the TF_VAR_hf_token environment variable; never in a file."
   type        = string

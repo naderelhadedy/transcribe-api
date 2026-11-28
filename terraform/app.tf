@@ -14,3 +14,36 @@ data "aws_ami" "app" {
     values = ["available"]
   }
 }
+
+# App instance that runs the FastAPI container. Port 8000 is open to ingress_cidr
+# (see the app security group). There is no SSH key; deploys arrive through SSM.
+resource "aws_instance" "app" {
+  ami                    = data.aws_ami.app.id
+  instance_type          = var.app_instance_type
+  subnet_id              = aws_subnet.public.id
+  vpc_security_group_ids = [aws_security_group.app.id]
+  iam_instance_profile   = aws_iam_instance_profile.app.name # SSM access only
+
+  # Require IMDSv2 (session tokens) for the instance metadata service.
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
+  # OS + Docker + the API image. The Ubuntu AMI needs at least 8 GB.
+  root_block_device {
+    volume_type = "gp3"
+    volume_size = var.app_disk_size_gb
+    encrypted   = true
+  }
+
+  tags = {
+    Name = "${var.project_name}-app"
+  }
+
+  lifecycle {
+    # The AMI lookup returns a newer image regularly; don't replace the running
+    # instance just because of that.
+    ignore_changes = [ami]
+  }
+}
