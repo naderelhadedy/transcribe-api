@@ -5,6 +5,8 @@ Two EC2 instances run in one VPC in `us-east-1`:
 - The **app instance** receives requests from the internet.
 - The **GPU instance** runs the model and accepts traffic only from the app instance.
 
+You manage both through **SSM Session Manager**: no SSH and no open admin port.
+
 ## Diagram
 
 ```mermaid
@@ -31,6 +33,7 @@ flowchart LR
 | App instance (t3.small) | Receives transcription requests and forwards the audio to vLLM |
 | GPU instance (g6.xlarge, NVIDIA L4 24 GB) | Runs vLLM with `cohere-transcribe-arabic-07-2026` in BF16 |
 | SSM Parameter Store | Holds the Hugging Face token, encrypted |
+| SSM Session Manager | Gives you a shell on either instance, to deploy and debug |
 
 ## How they communicate
 
@@ -39,7 +42,8 @@ flowchart LR
 | Client | App instance | HTTP on port 8000 (public) |
 | App instance | GPU instance | HTTP on port 8000, over the private IP |
 | GPU instance | Hugging Face | HTTPS, to download model weights on first boot |
-| GPU instance | Parameter Store | AWS API over HTTPS, to read the HF token at every boot |
+| GPU instance | Parameter Store | AWS API over HTTPS, to read the HF token when you deploy |
+| Both instances | SSM | Outbound HTTPS from the SSM Agent. Your sessions travel over it, so no inbound port is needed |
 
 The GPU instance has no public port open, so the model can only be reached through the app instance.
 
@@ -71,32 +75,37 @@ Outbound traffic from both is allowed to `egress_cidr`, which defaults to `0.0.0
 | Resource | What it is for |
 | --- | --- |
 | SSM parameter `/transcribe-api/hf-token` | Stores the Hugging Face token as an encrypted SecureString |
-| IAM role | The GPU instance's identity. Only EC2 may use it |
-| IAM policy | Lets the role read that one parameter and nothing else |
-| Instance profile | Attaches the role to the GPU instance |
+| IAM role per instance | Each instance's identity. Only EC2 may use them |
+| Token policy (GPU role) | Lets the GPU role read the HF token |
+| SSM policy (both roles) | AWS's `AmazonSSMManagedInstanceCore`: lets the SSM Agent receive sessions. It also allows reading parameters in general, so the app role can read the token too |
+| Instance profile per instance | Attaches each role to its instance |
 
 How the token travels:
 
 1. You set `TF_VAR_hf_token` in your shell. Terraform sends the value to Parameter Store but never saves it in the plan or the state.
-2. At every boot, a service on the GPU instance uses the IAM role to fetch the token and writes it to `/run/secrets/hf_token`. That folder lives in memory only, so the token is never written to disk.
+2. When you deploy, you fetch the token on the GPU instance (through its IAM role) and write it to `/run/secrets/hf_token`. That folder lives in memory only, so the token is never written to disk, and it is gone after a reboot: fetch it again before restarting vLLM.
 3. Docker Compose mounts the file into the vLLM container as a secret. `HF_TOKEN_PATH` tells vLLM where to read it.
 
-The token never appears in the repo, the Terraform state, the instance's startup script, environment variables or `docker inspect`.
+The token never appears in the repo, the Terraform state, environment variables or `docker inspect`.
 
 ### Instances
 
-| Instance | Startup |
-| --- | --- |
-| App instance (t3.small) | Installs Docker and runs the API container |
-| GPU instance (g6.xlarge) | Fetches the HF token, then runs vLLM in Docker. The image comes with the NVIDIA driver and Docker already installed |
+| Instance | Image | Disk |
+| --- | --- | --- |
+| App instance (t3.small) | Ubuntu 24.04. Docker is installed on the first deploy | 20 GB |
+| GPU instance (g6.xlarge) | Deep Learning Base GPU AMI (Ubuntu 22.04), with the NVIDIA driver and Docker already installed | 100 GB |
 
-There is no shell access to either instance (no SSH, no open port 22).
+Both disks are encrypted, both instances require IMDSv2, and newer images never replace a running instance.
+
+Terraform only creates the instances; nothing runs on them at boot. You deploy by hand in an SSM session: fetch the token (GPU only), add the compose file, and run `docker compose up -d`. There is no SSH and no open port 22.
 
 ### Outputs
 
 - App instance public IP: the address clients call
 - GPU instance private IP: the address the app uses to reach vLLM
+- Both instance IDs: the targets for `aws ssm start-session --target <id>`
 
 ### Possible additions
 
 - **ECR repository (later):** stores the API's Docker image
+- **GitHub Actions deploy (later):** a workflow that deploys through SSM Run Command, logging in to AWS with OIDC instead of stored keys
