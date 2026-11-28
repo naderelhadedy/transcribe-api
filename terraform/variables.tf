@@ -46,6 +46,18 @@ variable "vllm_port" {
   default     = 8000
 }
 
+variable "gpu_instance_type" {
+  description = "Instance type for vLLM. Needs an Ampere-or-newer GPU for BF16 and must fit the G and VT vCPU quota (4)."
+  type        = string
+  default     = "g6.xlarge"
+}
+
+variable "gpu_disk_size_gb" {
+  description = "Root disk size of the GPU instance, in GB. The Deep Learning AMI needs at least 75."
+  type        = number
+  default     = 100
+}
+
 variable "hf_token" {
   description = "Hugging Face read-only token for the gated model. Set it with the TF_VAR_hf_token environment variable; never in a file."
   type        = string
