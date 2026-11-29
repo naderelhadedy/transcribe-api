@@ -3,7 +3,7 @@
 services:
   vllm:
     build: . # docker/vllm/Dockerfile: official image + audio dependencies
-    image: transcribe-api-vllm:0.19.0 # name for the locally built image
+    image: transcribe-api-vllm:latest # name for the locally built image
     command:
       - --model=CohereLabs/cohere-transcribe-arabic-07-2026
       # Pin the model repo commit: locks the weights and the custom processor code.
