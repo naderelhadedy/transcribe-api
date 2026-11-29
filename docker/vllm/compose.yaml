@@ -1,0 +1,41 @@
+# vLLM on the GPU instance. Before "docker compose up -d", fetch the HF token into
+# /run/secrets/hf_token (see docs/aws-architecture.md). It is gone after a reboot.
+services:
+  vllm:
+    build: . # docker/vllm/Dockerfile: official image + audio dependencies
+    image: transcribe-api-vllm:0.19.0 # name for the locally built image
+    command:
+      - --model=CohereLabs/cohere-transcribe-arabic-07-2026
+      # Pin the model repo commit: locks the weights and the custom processor code.
+      - --revision=c3e911b42149bf7a1e53d5cef9878aee87515a23
+      # The audio processor comes from Python files in the model repo (model page).
+      - --trust-remote-code
+      - --dtype=bfloat16 # the model's native type; the L4 supports it
+      - --port=8000
+    ports:
+      - "8000:8000" # the gpu security group allows it from the app instance only
+    environment:
+      # huggingface_hub reads the token from this file, so it is never an env value.
+      HF_TOKEN_PATH: /run/secrets/hf_token
+    secrets:
+      - hf_token
+    volumes:
+      # Weights download once and survive container restarts.
+      - hf-cache:/root/.cache/huggingface
+    ipc: host # vLLM's processes share memory; Docker's default is too small
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # No restart policy: after a reboot the token file is gone, so start vLLM by
+    # hand once the token has been fetched again.
+
+secrets:
+  hf_token:
+    file: /run/secrets/hf_token
+
+volumes:
+  hf-cache:
