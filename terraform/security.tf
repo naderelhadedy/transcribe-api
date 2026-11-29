@@ -19,7 +19,7 @@ resource "aws_vpc_security_group_ingress_rule" "app_ingress" {
   cidr_ipv4         = var.ingress_cidr
 }
 
-# Outbound: anything (Docker images, Entra signing keys, calls to the GPU instance).
+# Outbound: anything (Docker images, Auth0 signing keys, calls to the GPU instance).
 resource "aws_vpc_security_group_egress_rule" "app_egress" {
   security_group_id = aws_security_group.app.id
   description       = "All outbound traffic"
