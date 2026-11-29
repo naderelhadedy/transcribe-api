@@ -1,0 +1,26 @@
+# Keep the API build context small and free of secrets. The build only needs
+# requirements.txt, pyproject.toml and src/.
+
+# Secrets and local config
+.env
+.env.*
+
+# Git, editors, Python environments and generated files
+.git/
+.idea/
+.vscode/
+venv/
+.venv/
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Not part of the API image
+terraform/
+docker/
+docs/
+tests/
+scripts/

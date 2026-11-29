@@ -1,0 +1,17 @@
+# FastAPI app on the app instance. Auth0 settings are in the code (no secrets), so the
+# only setting is where vLLM is. Set it before "docker compose up -d --build", either
+# in the shell or in docker/app/.env (Compose reads that file for ${...} values):
+#   VLLM_URL=http://<gpu_private_ip>:8000   # from "terraform output gpu_private_ip"
+services:
+  app:
+    build:
+      context: ../.. # repo root, so the Dockerfile can copy src/, pyproject.toml, requirements.txt
+      dockerfile: docker/app/Dockerfile
+    image: transcribe-api-app:latest # name for the locally built image
+    ports:
+      - "8000:8000" # the app security group allows it from ingress_cidr
+    environment:
+      # Read by the vLLM client with os.environ. Compose stops with this message if unset.
+      VLLM_URL: ${VLLM_URL:?VLLM_URL is required}
+    # Restart on crash and after a reboot: unlike vLLM, it needs no token fetched first.
+    restart: unless-stopped
