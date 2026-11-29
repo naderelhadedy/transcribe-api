@@ -1,25 +1,42 @@
-from msal import ConfidentialClientApplication
-from dotenv import dotenv_values
+"""Get an Auth0 access token for the transcribe API (client credentials flow).
 
-config = dotenv_values(".env")
+Fill in CLIENT_ID and CLIENT_SECRET before running, and don't commit them.
+"""
 
-authority = f"https://login.microsoftonline.com/{config.get('CLIENT_TENANT_ID')}"
-SCOPE = [f"api://{config.get('API_APP_ID')}/.default"]
+import http.client
+import json
+import sys
 
-entra_app = ConfidentialClientApplication(
-    client_id=config.get("CLIENT_APP_ID"),
-    client_credential=config.get("CLIENT_SECRET"),
-    authority=authority
-)
+AUTH0_DOMAIN = "dev-de5a0qyozcpgq4s1.us.auth0.com"
+AUDIENCE = "https://transcribe-api"
+CLIENT_ID = ""
+CLIENT_SECRET = ""
 
-token_obj = entra_app.acquire_token_for_client(scopes=SCOPE)
+if not CLIENT_ID or not CLIENT_SECRET:
+    sys.exit("Fill in CLIENT_ID and CLIENT_SECRET at the top of this script")
 
-if "access_token" in token_obj:
-    print("Successfully acquired token!\n")
-    print("Access Token:")
-    print(token_obj["access_token"])
-    print("\nToken expires in:", token_obj.get("expires_in"), "seconds")
-else:
+payload = json.dumps({
+    "client_id": CLIENT_ID,
+    "client_secret": CLIENT_SECRET,
+    "audience": AUDIENCE,
+    "grant_type": "client_credentials",
+})
+headers = {"content-type": "application/json"}
+
+conn = http.client.HTTPSConnection(AUTH0_DOMAIN, timeout=10)
+conn.request("POST", "/oauth/token", payload, headers)
+res = conn.getresponse()
+data = json.loads(res.read() or b"{}")
+conn.close()
+
+if res.status != 200:
     print("Failed to acquire token")
-    print(token_obj.get("error"))
-    print(token_obj.get("error_description"))
+    print(data.get("error"))
+    print(data.get("error_description"))
+    sys.exit(1)
+
+print("Successfully acquired token!\n")
+print("Access Token:")
+print(data["access_token"])
+print("\nScope:", data.get("scope"))
+print("Token expires in:", data.get("expires_in"), "seconds")
