@@ -1,3 +1,82 @@
 # transcribe-api
 
-An authenticated speech-to-text API backed by vLLM.
+A self-hosted Arabic speech-to-text API. It serves
+[`CohereLabs/cohere-transcribe-arabic-07-2026`](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026)
+with vLLM on your own AWS GPU, behind a FastAPI gateway secured with Auth0.
+
+The main goal is to **self-host the model**: the weights, the inference server and the
+audio all stay on infrastructure you control. No third-party transcription API is called.
+
+> [!IMPORTANT]
+> **The deployment needs a GPU quota approval before it can run.** New AWS accounts have a
+> quota of 0 vCPUs for G instances, so `terraform apply` fails until AWS raises it.
+> In **Service Quotas → Amazon EC2 → Running On-Demand G and VT instances** (`L-DB2E81BA`),
+> request at least **4 vCPUs** in `us-east-1` (one g5.xlarge). Approval can take from a
+> few minutes to a few days.
+
+## Architecture
+
+![Architecture](docs/architecture.drawio.svg)
+
+- The **app instance** (t3.small) is the only public entry point. It validates the
+  caller's Auth0 JWT and forwards the audio to vLLM over the private network.
+- The **GPU instance** (g5.xlarge, NVIDIA A10G 24 GB) runs vLLM. Its port is open only to
+  the app instance.
+- Both instances are managed over **SSM Session Manager**: no SSH and no open admin port.
+  The Hugging Face token is kept in **SSM Parameter Store** and never written to disk.
+
+The diagram is an editable draw.io file: open `docs/architecture.drawio.svg` in
+[draw.io](https://app.diagrams.net) to change it.
+
+## Usage
+
+```bash
+curl -X POST "http://<app_public_ip>:8000/transcribe" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "audio=@sample.wav" \
+  -F "lang=ar"
+```
+
+```json
+{ "text": "...", "language": "ar", "filename": "sample.wav" }
+```
+
+Uploads are limited to 25 MB. Callers get `$TOKEN` from Auth0 with the client credentials
+flow; see [docs/auth0.md](docs/auth0.md).
+
+## Getting started
+
+Follow the **[runbook](docs/runbook.md)**. It covers every step from an empty AWS account
+to a real transcription, and the teardown afterwards:
+
+1. Create the infrastructure with Terraform.
+2. Build and run vLLM on the GPU instance.
+3. Build and run the API on the app instance.
+4. Test end to end from your laptop.
+5. Destroy everything with `terraform destroy`.
+
+While it runs, the stack costs about **$1.05/hour**, mostly the GPU instance.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [Runbook](docs/runbook.md) | Deploy, test and tear down, step by step |
+| [AWS architecture](docs/aws-architecture.md) | Every AWS resource, the network rules and how the HF token travels |
+| [Auth0](docs/auth0.md) | Setting up the API and onboarding callers |
+| [Roadmap](docs/roadmap.md) | Planned improvements |
+
+## Repository layout
+
+```
+src/app/      FastAPI service: endpoints, Auth0 JWT validation, vLLM client
+docker/app/   API image and compose file
+docker/vllm/  vLLM image and compose file
+terraform/    AWS infrastructure (VPC, instances, IAM, Parameter Store)
+scripts/      Helper to request an Auth0 token
+docs/         Runbook, architecture and Auth0 guides
+```
+
+## Tech stack
+
+Python · FastAPI · vLLM · Docker Compose · Terraform · AWS (EC2, VPC, IAM, SSM) · Auth0
