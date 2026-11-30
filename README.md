@@ -14,6 +14,9 @@ audio all stay on infrastructure you control. No third-party transcription API i
 > request at least **4 vCPUs** in `us-east-1` (one g5.xlarge). Approval can take from a
 > few minutes to a few days.
 
+You also need an **HCP Terraform workspace** to hold the Terraform state, with its execution
+mode set to **Local**. The [runbook](docs/runbook.md#1-local-setup-once) shows how to set it up.
+
 ## Architecture
 
 ![Architecture](docs/architecture.drawio.svg)

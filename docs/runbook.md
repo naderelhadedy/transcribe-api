@@ -48,7 +48,15 @@ Accounts and access:
 
 - **AWS credentials** (`aws configure` or a profile) that can create VPC, EC2, IAM and SSM
   resources in `us-east-1`. Check with `aws sts get-caller-identity`.
-- **HCP Terraform login** for the state backend: `terraform login` (once).
+- **HCP Terraform workspace** for the Terraform state (free tier is enough). Plan and apply
+  still run on your laptop; HCP only stores the state.
+  1. At [app.terraform.io](https://app.terraform.io), create an organization and, inside it,
+     a **CLI-driven** workspace named `transcribe-api`.
+  2. In the workspace's **Settings → General**, set **Execution Mode** to **Local**. With the
+     default (Remote), plan and apply run on HCP's servers, which have no AWS credentials.
+  3. If your organization is not `nader-elhadedy-workspace`, change `organization` in
+     `terraform/versions.tf` to its name.
+  4. Run `terraform login` once and paste the token it asks for.
 - **Hugging Face:** the account behind your token has accepted the model's terms on
   [its page](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026) (the model is gated).
 - **Auth0:** the API and one M2M test app exist, as in [auth0.md](auth0.md). You need that app's
