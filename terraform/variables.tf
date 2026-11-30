@@ -17,7 +17,7 @@ variable "public_subnet_cidr" {
 }
 
 variable "availability_zone" {
-  description = "Availability zone for the subnet, and so for both instances. Must offer g6.xlarge."
+  description = "Availability zone for the subnet, and so for both instances. Must offer the GPU instance type."
   type        = string
   default     = "us-east-1a"
 }
@@ -49,7 +49,7 @@ variable "vllm_port" {
 variable "gpu_instance_type" {
   description = "Instance type for vLLM. Needs an Ampere-or-newer GPU for BF16 and must fit the G and VT vCPU quota (4)."
   type        = string
-  default     = "g6.xlarge"
+  default     = "g5.xlarge" # NVIDIA A10G 24 GB; g6.xlarge had no capacity in us-east-1a/1b on 2026-11-30
 }
 
 variable "gpu_disk_size_gb" {

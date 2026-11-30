@@ -10,7 +10,7 @@ services:
       - --revision=c3e911b42149bf7a1e53d5cef9878aee87515a23
       # The audio processor comes from Python files in the model repo (model page).
       - --trust-remote-code
-      - --dtype=bfloat16 # the model's native type; the L4 supports it
+      - --dtype=bfloat16 # the model's native type; the A10G (Ampere) supports it
       - --port=8000
     ports:
       - "8000:8000" # the gpu security group allows it from the app instance only

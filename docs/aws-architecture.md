@@ -16,7 +16,7 @@ flowchart LR
 
     subgraph aws["AWS us-east-1 · VPC"]
         app["App instance · t3.small<br/><small>FastAPI in Docker</small>"]
-        gpu["GPU instance · g6.xlarge<br/><small>vLLM in Docker</small>"]
+        gpu["GPU instance · g5.xlarge<br/><small>vLLM in Docker</small>"]
         params["SSM Parameter Store<br/><small>HF token</small>"]
     end
 
@@ -31,7 +31,7 @@ flowchart LR
 | Component | Role |
 | --- | --- |
 | App instance (t3.small) | Receives transcription requests and forwards the audio to vLLM |
-| GPU instance (g6.xlarge, NVIDIA L4 24 GB) | Runs vLLM with `cohere-transcribe-arabic-07-2026` in BF16 |
+| GPU instance (g5.xlarge, NVIDIA A10G 24 GB) | Runs vLLM with `cohere-transcribe-arabic-07-2026` in BF16 |
 | SSM Parameter Store | Holds the Hugging Face token, encrypted |
 | SSM Session Manager | Gives you a shell on either instance, to deploy and debug |
 
@@ -93,7 +93,7 @@ The token never appears in the repo, the Terraform state, environment variables 
 | Instance | Image | Disk |
 | --- | --- | --- |
 | App instance (t3.small) | Ubuntu 24.04. Docker is installed on the first deploy | 20 GB |
-| GPU instance (g6.xlarge) | Deep Learning Base GPU AMI (Ubuntu 22.04), with the NVIDIA driver and Docker already installed | 100 GB |
+| GPU instance (g5.xlarge) | Deep Learning Base GPU AMI (Ubuntu 22.04), with the NVIDIA driver and Docker already installed | 100 GB |
 
 Both disks are encrypted, both instances require IMDSv2, and newer images never replace a running instance.
 

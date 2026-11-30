@@ -12,7 +12,7 @@ data "aws_ami" "gpu" {
 
   filter {
     name   = "architecture"
-    values = ["x86_64"] # g6 instances are x86
+    values = ["x86_64"] # g5 instances are x86
   }
 
   filter {
