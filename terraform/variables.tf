@@ -55,7 +55,7 @@ variable "gpu_instance_type" {
 variable "gpu_disk_size_gb" {
   description = "Root disk size of the GPU instance, in GB. The Deep Learning AMI needs at least 75."
   type        = number
-  default     = 100
+  default     = 200
 }
 
 variable "app_instance_type" {

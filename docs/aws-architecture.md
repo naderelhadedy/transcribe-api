@@ -93,7 +93,7 @@ The token never appears in the repo, the Terraform state, environment variables 
 | Instance | Image | Disk |
 | --- | --- | --- |
 | App instance (t3.small) | Ubuntu 24.04. Docker is installed on the first deploy | 20 GB |
-| GPU instance (g5.xlarge) | Deep Learning Base GPU AMI (Ubuntu 22.04), with the NVIDIA driver and Docker already installed | 100 GB |
+| GPU instance (g5.xlarge) | Deep Learning Base GPU AMI (Ubuntu 22.04), with the NVIDIA driver and Docker already installed | 200 GB |
 
 Both disks are encrypted, both instances require IMDSv2, and newer images never replace a running instance.
 
