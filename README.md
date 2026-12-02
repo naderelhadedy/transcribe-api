@@ -33,15 +33,43 @@ The diagram is an editable draw.io file: open `docs/architecture.drawio.svg` in
 
 ## Usage
 
+The API is OpenAI-compatible: same path, form fields and error format as
+OpenAI's `POST /v1/audio/transcriptions`.
+
 ```bash
-curl -X POST "http://<app_public_ip>:8000/transcribe" \
+curl -X POST "http://<app_public_ip>:8000/v1/audio/transcriptions" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "audio=@sample.wav" \
-  -F "lang=ar"
+  -F "file=@sample.wav" \
+  -F "model=CohereLabs/cohere-transcribe-arabic-07-2026" \
+  -F "language=ar"
 ```
 
 ```json
-{ "text": "...", "language": "ar", "filename": "sample.wav" }
+{ "text": "..." }
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `file` | Yes | Audio, at most 25 MB |
+| `model` | Yes | Must be `CohereLabs/cohere-transcribe-arabic-07-2026`, the one model served |
+| `language` | No | Defaults to `ar` |
+| `response_format` | No | `json` (default) or `text`; other OpenAI formats work if vLLM supports them |
+| `stream` | No | Only `false` for now |
+
+Errors use OpenAI's format: `{"error": {"message", "type", "param", "code"}}`.
+
+The official OpenAI SDK works too, with only the base URL changed:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://<app_public_ip>:8000/v1", api_key=TOKEN)
+result = client.audio.transcriptions.create(
+    model="CohereLabs/cohere-transcribe-arabic-07-2026",
+    file=open("sample.wav", "rb"),
+    language="ar",
+)
+print(result.text)
 ```
 
 Uploads are limited to 25 MB. Callers get `$TOKEN` from Auth0 with the client credentials

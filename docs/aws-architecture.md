@@ -20,7 +20,7 @@ flowchart LR
         params["SSM Parameter Store<br/><small>HF token</small>"]
     end
 
-    client -- "POST /transcribe<br/>:8000" --> app
+    client -- "POST /v1/audio/transcriptions<br/>:8000" --> app
     app -- "private IP :8000" --> gpu
     gpu -- "download weights" --> hf
     gpu -- "read HF token<br/>(IAM role)" --> params

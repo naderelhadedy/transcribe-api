@@ -22,7 +22,7 @@ Callers are other services, not people. As the service owner, you create a Machi
 | `client_secret` | From the caller's M2M app | **Yes** |
 | `audience` | `https://transcribe-api` | No |
 | API base URL | `http://<app_public_ip>:8000` for now (plain HTTP, testing only) | No |
-| API contract | `POST /transcribe` with multipart form fields `audio` (the file) and `lang` (default `ar`), plus the `Authorization: Bearer <token>` header | No |
+| API contract | OpenAI-compatible `POST /v1/audio/transcriptions` with multipart form fields `file` (the audio), `model` (`CohereLabs/cohere-transcribe-arabic-07-2026`) and optional `language` (default `ar`), plus the `Authorization: Bearer <token>` header. The OpenAI SDK works with `base_url` set to `<API base URL>/v1` and the token as `api_key`. | No |
 | Usage rules | Reuse the token until `expires_in` runs out (86400 s, i.e. 24 h, by default). On a `401`, get a new token once and retry. A `403` means the app lacks `transcribe:access`, so retrying won't help. | No |
 
 The token request is a JSON POST with `grant_type=client_credentials`, `client_id`, `client_secret` and `audience`. Auth0 puts every permission you granted that app into the token automatically, so the caller doesn't need to know or send `transcribe:access`.

@@ -7,7 +7,7 @@ run a real transcription through the API, and tear everything down again.
 Laptop ── terraform apply ──► AWS (VPC, 2 instances, Parameter Store)
 Laptop ── SSM session ──────► GPU instance: clone repo, fetch HF token, build and run vLLM
 Laptop ── SSM session ──────► App instance: clone repo, build and run the API
-Laptop ── Auth0 token + POST /transcribe ──► App ──► vLLM ──► text
+Laptop ── Auth0 token + POST /v1/audio/transcriptions ──► App ──► vLLM ──► text
 Laptop ── terraform destroy
 ```
 
@@ -278,15 +278,17 @@ Remove-Variable hfToken
 ### Transcribe
 
 ```powershell
-curl.exe -s "http://${APP_IP}:8000/transcribe" `
+curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" `
   -H "Authorization: Bearer $TOKEN" `
-  -F "audio=@sample1.wav" `
-  -F "lang=ar" `
+  -F "file=@sample1.wav" `
+  -F "model=CohereLabs/cohere-transcribe-arabic-07-2026" `
+  -F "language=ar" `
   -o result.json
 code result.json                   # or: notepad result.json
 ```
 
-Expected: `{"text":"...","language":"ar","filename":"sample1.wav"}`.
+Expected: `{"text":"..."}` (vLLM may add a `usage` field). Errors come back as
+`{"error":{"message":"...","type":"...","param":...,"code":null}}`.
 
 To see the HTTP status code too, add `-w "\nHTTP %{http_code}\n"`. If the call fails:
 
@@ -302,12 +304,13 @@ To see the HTTP status code too, add `-w "\nHTTP %{http_code}\n"`. If the call f
 | # | Check | Command | Expected |
 | --- | --- | --- | --- |
 | 1 | API is up | `curl.exe -s "http://${APP_IP}:8000/"` | `200` `{"message":"Service is working"}` |
-| 2 | Transcription | `curl.exe -s "http://${APP_IP}:8000/transcribe" -H "Authorization: Bearer $TOKEN" -F audio=@sample1.wav -F lang=ar` | `200` `{"text":"...","language":"ar","filename":"sample1.wav"}` |
-| 3 | No token | `curl.exe -s -o NUL -w "%{http_code}\n" "http://${APP_IP}:8000/transcribe" -F audio=@sample1.wav` | `401` |
+| 2 | Transcription | `curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" -H "Authorization: Bearer $TOKEN" -F file=@sample1.wav -F model=CohereLabs/cohere-transcribe-arabic-07-2026 -F language=ar` | `200` `{"text":"..."}` |
+| 3 | No token | `curl.exe -s -o NUL -w "%{http_code}\n" "http://${APP_IP}:8000/v1/audio/transcriptions" -F file=@sample1.wav -F model=CohereLabs/cohere-transcribe-arabic-07-2026` | `401` |
 | 4 | Bad token | same as 2 with `-H "Authorization: Bearer abc"` | `401` |
-| 5 | Not audio | same as 2 with `-F audio=@README.md` | `400` with vLLM's message (`502` if vLLM fails on it internally instead) |
-| 6 | Over 25 MB | `[IO.File]::WriteAllBytes("$PWD\big.bin", [byte[]]::new(27000000))`, then same as 2 with `-F audio=@big.bin` | `413` |
-| 7 | vLLM closed to the internet | `$GPU_PUBLIC_IP = aws ec2 describe-instances --region us-east-1 --instance-ids $GPU_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text`, then `curl.exe -s -m 5 "http://${GPU_PUBLIC_IP}:8000/health"` | Times out: the GPU security group only allows the app instance |
+| 5 | Not audio | same as 2 with `-F file=@README.md` | `400` with vLLM's message (`502` if vLLM fails on it internally instead) |
+| 6 | Over 25 MB | `[IO.File]::WriteAllBytes("$PWD\big.bin", [byte[]]::new(27000000))`, then same as 2 with `-F file=@big.bin` | `413` |
+| 7 | Wrong model | same as 2 with `-F model=whisper-1` | `400` `Model 'whisper-1' is not available...` |
+| 8 | vLLM closed to the internet | `$GPU_PUBLIC_IP = aws ec2 describe-instances --region us-east-1 --instance-ids $GPU_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text`, then `curl.exe -s -m 5 "http://${GPU_PUBLIC_IP}:8000/health"` | Times out: the GPU security group only allows the app instance |
 
 ---
 

@@ -13,9 +13,9 @@ Items are in the suggested build order.
 vLLM already serves `POST /v1/audio/transcriptions` in the OpenAI format
 (Whisper-style models). Shape this service's endpoint the same way:
 
-- [ ] Use the OpenAI field names: `file`, `model`, `language`,
+- [x] Use the OpenAI field names: `file`, `model`, `language`,
       `response_format`, `stream`.
-- [ ] Return errors in OpenAI's format
+- [x] Return errors in OpenAI's format
       (`{"error": {"message", "type", "code"}}`) rather than FastAPI's default
       `{"detail": ...}`.
 
