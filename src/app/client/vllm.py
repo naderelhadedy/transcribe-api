@@ -4,13 +4,14 @@ import os
 
 import httpx
 
+from app.config import get_settings
+
 # Where vLLM runs, e.g. http://10.0.1.25:8000. Set by docker/app/compose.yaml.
 VLLM_URL = os.environ.get("VLLM_URL", "").rstrip("/")
 if not VLLM_URL:
     raise RuntimeError("VLLM_URL is not set (e.g. http://<gpu_private_ip>:8000)")
 
-# Must match --model in docker/vllm/compose.yaml.
-MODEL = "CohereLabs/cohere-transcribe-arabic-07-2026"
+MODEL = get_settings().vllm_model
 
 # Transcribing can take a while for long audio; connecting should be quick.
 TIMEOUT = httpx.Timeout(300.0, connect=5.0)

@@ -3,13 +3,14 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 import jwt
 from jwt import PyJWKClient
 
+from app.config import get_settings
 
-AUTH0_DOMAIN = "dev-de5a0qyozcpgq4s1.us.auth0.com"
-AUDIENCE = "https://transcribe-api"
+settings = get_settings()
+AUDIENCE = settings.auth0_audience
 
 # Auth0 issuer always ends with a trailing slash
-ISSUER = f"https://{AUTH0_DOMAIN}/"
-JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"
+ISSUER = f"https://{settings.auth0_domain}/"
+JWKS_URL = f"{ISSUER}.well-known/jwks.json"
 PERMISSION = "transcribe:access"
 
 # Create a JWKS client (it will automatically cache the keys)
