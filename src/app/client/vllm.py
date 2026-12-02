@@ -20,8 +20,9 @@ TIMEOUT = httpx.Timeout(300.0, connect=5.0)
 _client = httpx.AsyncClient(base_url=VLLM_URL, timeout=TIMEOUT)
 
 
-async def transcribe(audio: bytes, filename: str, content_type: str, language: str) -> str:
-    """Send audio to vLLM and return the transcribed text.
+async def transcribe(audio: bytes, filename: str, content_type: str, language: str,
+                     response_format: str) -> httpx.Response:
+    """Send audio to vLLM and return its response, in the requested response_format.
 
     Raises httpx.TimeoutException, httpx.HTTPStatusError (vLLM answered with an
     error) or another httpx.HTTPError (vLLM unreachable).
@@ -29,10 +30,10 @@ async def transcribe(audio: bytes, filename: str, content_type: str, language: s
     response = await _client.post(
         "/v1/audio/transcriptions",
         files={"file": (filename, audio, content_type)},
-        data={"model": MODEL, "language": language, "response_format": "json"},
+        data={"model": MODEL, "language": language, "response_format": response_format},
     )
     response.raise_for_status()
-    return response.json()["text"]
+    return response
 
 
 async def close() -> None:

@@ -1,5 +1,5 @@
 import httpx
-from fastapi import APIRouter, Form, File, UploadFile, Depends, HTTPException, status
+from fastapi import APIRouter, Form, File, UploadFile, Depends, HTTPException, Response, status
 
 from app.auth.jwt import validate_token
 from app.client import vllm
@@ -15,13 +15,32 @@ MAX_AUDIO_BYTES = 25 * 1024 * 1024
 async def root():
     return {"message": "Service is working"}
 
-@router.post("/transcribe")
-async def transcribe(audio: UploadFile = File( ... ), lang: str = Form("ar"), claims: dict = Depends(validate_token)):
-    filename = audio.filename or "audio"
-    content_type = audio.content_type or "application/octet-stream"
+# Same path and form fields as OpenAI's API, so OpenAI SDKs work with only base_url changed.
+@router.post("/v1/audio/transcriptions")
+async def create_transcription(
+    file: UploadFile = File( ... ),
+    model: str = Form( ... ),
+    language: str = Form("ar"),
+    response_format: str = Form("json"),
+    stream: bool = Form(False),
+    claims: dict = Depends(validate_token),
+):
+    if model != vllm.MODEL:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Model '{model}' is not available. This API serves '{vllm.MODEL}'."
+        )
+    if stream:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Streaming is not supported yet. Send stream=false."
+        )
+
+    filename = file.filename or "audio"
+    content_type = file.content_type or "application/octet-stream"
 
     # Read at most one byte over the limit: enough to tell the file is too large.
-    contents = await audio.read(MAX_AUDIO_BYTES + 1)
+    contents = await file.read(MAX_AUDIO_BYTES + 1)
     if len(contents) > MAX_AUDIO_BYTES:
         raise HTTPException(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
@@ -29,7 +48,7 @@ async def transcribe(audio: UploadFile = File( ... ), lang: str = Form("ar"), cl
         )
 
     try:
-        text = await vllm.transcribe(contents, filename, content_type, lang)
+        result = await vllm.transcribe(contents, filename, content_type, language, response_format)
     except httpx.TimeoutException:
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
@@ -52,7 +71,8 @@ async def transcribe(audio: UploadFile = File( ... ), lang: str = Form("ar"), cl
             detail="Transcription service is unavailable"
         )
 
-    return {"text": text, "language": lang, "filename": filename}
+    # vLLM already answers in OpenAI's format (JSON, or plain text for "text"): pass it on.
+    return Response(content=result.content, media_type=result.headers.get("content-type"))
 
 
 def _vllm_error_message(response: httpx.Response) -> str:
