@@ -13,5 +13,17 @@ services:
     environment:
       # Read by the vLLM client with os.environ. Compose stops with this message if unset.
       VLLM_URL: ${VLLM_URL:?VLLM_URL is required}
+      # Rate-limit token buckets (app/ratelimit.py). "redis" is the service below.
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - redis
     # Restart on crash and after a reboot: unlike vLLM, it needs no token fetched first.
+    restart: unless-stopped
+
+  # Holds each caller's rate-limit token bucket. Losing them on a restart just refills
+  # every bucket, so nothing is saved to disk. No port is published: only the app
+  # container reaches it.
+  redis:
+    image: redis:8.2-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     restart: unless-stopped

@@ -9,14 +9,16 @@ from starlette.exceptions import HTTPException
 
 from app.api import errors
 from app.api.endpoints import router
+from app import ratelimit
 from app.client import vllm
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
-    # On shutdown: close the shared connections to vLLM.
+    # On shutdown: close the shared connections to vLLM and Redis.
     await vllm.close()
+    await ratelimit.close()
 
 
 app = FastAPI(lifespan=lifespan)

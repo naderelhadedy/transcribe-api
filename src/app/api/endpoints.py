@@ -1,8 +1,8 @@
 import httpx
 from fastapi import APIRouter, Form, File, UploadFile, Depends, HTTPException, Response, status
 
-from app.auth.jwt import validate_token
 from app.client import vllm
+from app.ratelimit import rate_limit
 
 router = APIRouter()
 
@@ -23,7 +23,7 @@ async def create_transcription(
     language: str = Form("ar"),
     response_format: str = Form("json"),
     stream: bool = Form(False),
-    claims: dict = Depends(validate_token),
+    claims: dict = Depends(rate_limit),  # checks the token, then the rate limit
 ):
     if model != vllm.MODEL:
         raise HTTPException(
