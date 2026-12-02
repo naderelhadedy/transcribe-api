@@ -58,6 +58,10 @@ curl -X POST "http://<app_public_ip>:8000/v1/audio/transcriptions" \
 
 Errors use OpenAI's format: `{"error": {"message", "type", "param", "code"}}`.
 
+Each calling app (Auth0 client ID) may send 6 requests per minute: a burst of up
+to 6, then 1 more every 10 seconds (a token bucket). Over that, the API answers
+`429` with a `Retry-After` header (seconds until the next request is allowed).
+
 The official OpenAI SDK works too, with only the base URL changed:
 
 ```python
@@ -95,6 +99,7 @@ While it runs, the stack costs about **$1.05/hour**, mostly the GPU instance.
 | [Runbook](docs/runbook.md) | Deploy, test and tear down, step by step |
 | [AWS architecture](docs/aws-architecture.md) | Every AWS resource, the network rules and how the HF token travels |
 | [Auth0](docs/auth0.md) | Setting up the API and onboarding callers |
+| [Rate limiting](docs/rate-limiting.md) | How the per-caller limit works, and the Redis script behind it |
 | [Roadmap](docs/roadmap.md) | Planned improvements |
 
 ## Repository layout

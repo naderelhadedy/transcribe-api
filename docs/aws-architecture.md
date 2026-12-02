@@ -15,7 +15,7 @@ flowchart LR
     hf["Hugging Face<br/><small>model weights</small>"]
 
     subgraph aws["AWS us-east-1 · VPC"]
-        app["App instance · t3.small<br/><small>FastAPI in Docker</small>"]
+        app["App instance · t3.small<br/><small>FastAPI + Redis in Docker</small>"]
         gpu["GPU instance · g5.xlarge<br/><small>vLLM in Docker</small>"]
         params["SSM Parameter Store<br/><small>HF token</small>"]
     end

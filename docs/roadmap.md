@@ -49,12 +49,13 @@ different loads.
 
 ## 4. Per-tenant rate limiting and usage metering
 
-The JWT claims already identify the caller (`azp`/`appid`, `tid`, `oid`). Use
-them as the tenant key.
+The Auth0 token's `azp` claim (the calling app's client ID) identifies the
+caller. Use it as the tenant key.
 
 - [ ] Meter audio seconds processed per caller (like "token-based metering",
       with seconds as the unit).
-- [ ] Rate-limit with a Redis token bucket keyed by caller.
+- [x] Rate-limit by caller with a Redis token bucket: 6 requests per minute,
+      refilled 1 every 10 seconds (`src/app/ratelimit.py`).
 
 ## 5. Timeouts, retries and idempotency
 
