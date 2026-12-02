@@ -57,11 +57,11 @@ an editable draw.io file: open `docs/architecture.drawio.svg` in [draw.io](https
 
 The project is split into three stages, and each one has its own command:
 
-| Stage | What it means | Here | Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
+| Stage | What it means | Here | Command |
 | --- | --- | --- | --- |
-| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | `/provision`<br>`/deploy-model` |
+| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | `/provision` → `/deploy-model` |
 | 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | `/serve-model` |
-| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model`<br>`/e2e-test` |
+| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model` · `/e2e-test` |
 
 ## The model and the engine
 
@@ -100,7 +100,7 @@ There are two ways to go from an empty AWS account to a real transcription. Both
 `HF_TOKEN`, `AUTH0_CLIENT_ID` and `AUTH0_CLIENT_SECRET`. Install the local dependencies into the repo's venv with
 `venv\Scripts\pip install -r requirements/dev.txt`. Then run the commands in order:
 
-| # | Command | Script | What it does |
+| # | Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Script | What it does |
 | --- | --- | --- | --- |
 | 1 | `/preflight` | `preflight.ps1` | Read-only checks: tools, AWS credentials, GPU quota, HCP login, `.env`, model access, Auth0 |
 | 2 | `/provision` | `provision.ps1 -Plan`, then `-Apply` | Terraform plan, your confirmation, then apply; waits for SSM |
