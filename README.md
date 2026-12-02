@@ -92,6 +92,25 @@ to a real transcription, and the teardown afterwards:
 
 While it runs, the stack costs about **$1.05/hour**, mostly the GPU instance.
 
+### Automated commands
+
+Each step is also a script in `scripts/`, wrapped as a Claude Code slash command. Put
+`HF_TOKEN`, `AUTH0_CLIENT_ID` and `AUTH0_CLIENT_SECRET` in `.env` first, and install the
+local dependencies into the repo's venv: `venv\Scripts\pip install -r requirements/dev.txt`.
+
+| Command | Script | What it does |
+| --- | --- | --- |
+| `/preflight` | `preflight.ps1` | Read-only checks: tools, AWS credentials, GPU quota, HCP login, `.env`, model access, Auth0 |
+| `/provision` | `provision.ps1 -Plan`, then `-Apply` | Terraform plan, your confirmation, apply; waits for SSM |
+| `/deploy-model` | `deploy-model.ps1` | Builds and starts vLLM on the GPU instance over SSM Run Command |
+| `/serve-model` | `serve-model.ps1` | Builds and starts the API and Redis on the app instance |
+| `/infer-model` | `infer_model.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
+| `/e2e-test` | `e2e-test.ps1` | Runs the 9 live checks from the runbook |
+| `/destroy` | `destroy.ps1 -Plan`, then `-Apply` | Destroy plan, your confirmation, destroy; checks nothing is left |
+
+Without Claude Code, run the scripts directly, e.g. `pwsh scripts/preflight.ps1`.
+Deploys use the code on GitHub, so push changes before `/deploy-model` or `/serve-model`.
+
 ## Documentation
 
 | Document | Contents |
@@ -109,7 +128,7 @@ src/app/      FastAPI service: endpoints, Auth0 JWT validation, vLLM client
 docker/app/   API image and compose file
 docker/vllm/  vLLM image and compose file
 terraform/    AWS infrastructure (VPC, instances, IAM, Parameter Store)
-scripts/      Helper to request an Auth0 token
+scripts/      Deploy and test scripts behind the slash commands, Auth0 token helper
 docs/         Runbook, architecture and Auth0 guides
 ```
 
