@@ -13,6 +13,10 @@
 
 [Runbook](docs/runbook.md) · [Architecture](docs/aws-architecture.md) · [Auth0](docs/auth0.md) · [Rate limiting](docs/rate-limiting.md) · [Roadmap](docs/roadmap.md)
 
+<br>
+
+<img src="docs/request-flow.svg" alt="Animated flow: the client gets a JWT from Auth0, uploads audio to the API gateway, the gateway checks it and forwards it to vLLM on the GPU, and the text comes back" width="100%">
+
 </div>
 
 ---
@@ -23,7 +27,7 @@ is called at any point.
 
 ### Before you start
 
-- [ ] **AWS GPU quota of at least 4 vCPUs** for G instances in `us-east-1`. New accounts start at 0
+- [ ] **AWS GPU quota of at least 4 vCPUs** for G instances. New accounts start at 0
       and approval can take days, so **request it first**.
 - [ ] **HCP Terraform workspace** for the state, in Local execution mode.
 - [ ] **Hugging Face token** whose account has accepted the model's terms.
@@ -48,12 +52,6 @@ The project is split into three stages, and each one has its own command:
 | 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | `/provision` → `/deploy-model` |
 | 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | `/serve-model` |
 | 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model` · `/e2e-test` |
-
-## How a request flows
-
-<p align="center">
-  <img src="docs/request-flow.svg" alt="Animated flow: the client gets a JWT from Auth0, uploads audio to the API gateway, the gateway checks it and forwards it to vLLM on the GPU, and the text comes back" width="100%">
-</p>
 
 ## Architecture
 
