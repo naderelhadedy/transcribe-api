@@ -6,9 +6,9 @@ from app.ratelimit import rate_limit
 
 router = APIRouter()
 
-# vLLM's default limit for transcription uploads. Larger files are refused here,
+# Upload limit, below vLLM's own 25 MB default. Larger files are refused here,
 # before they are sent to the GPU instance.
-MAX_AUDIO_BYTES = 25 * 1024 * 1024
+MAX_AUDIO_BYTES = 5 * 1024 * 1024
 
 
 @router.get("/")

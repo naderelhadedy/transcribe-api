@@ -50,7 +50,7 @@ curl -X POST "http://<app_public_ip>:8000/v1/audio/transcriptions" \
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `file` | Yes | Audio, at most 25 MB |
+| `file` | Yes | Audio, at most 5 MB |
 | `model` | Yes | Must be `CohereLabs/cohere-transcribe-arabic-07-2026`, the one model served |
 | `language` | No | Defaults to `ar` |
 | `response_format` | No | `json` (default) or `text`; other OpenAI formats work if vLLM supports them |
@@ -76,7 +76,7 @@ result = client.audio.transcriptions.create(
 print(result.text)
 ```
 
-Uploads are limited to 25 MB. Callers get `$TOKEN` from Auth0 with the client credentials
+Uploads are limited to 5 MB. Callers get `$TOKEN` from Auth0 with the client credentials
 flow; see [docs/auth0.md](docs/auth0.md).
 
 ## Getting started
