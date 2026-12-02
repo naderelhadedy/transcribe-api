@@ -18,9 +18,10 @@ $token = (Invoke-RestMethod -Method Post -Uri 'https://dev-de5a0qyozcpgq4s1.us.a
     -ContentType 'application/json' -Body $body).access_token
 Remove-Variable body
 
-$sample = Get-SampleAudio
-$bigFile = Join-Path $WorkDir 'big.bin'
-if (-not (Test-Path $bigFile)) { [IO.File]::WriteAllBytes($bigFile, [byte[]]::new(27000000)) }
+$sample = Join-Path $RepoRoot 'samples\sample-below-5MB.m4a'
+$bigFile = Join-Path $RepoRoot 'samples\sample-above-5MB.m4a'   # over the API's 5 MB limit
+foreach ($f in $sample, $bigFile) { if (-not (Test-Path $f)) { throw "Missing test audio: $f" } }
+New-Item -ItemType Directory -Force $WorkDir | Out-Null
 $respFile = Join-Path $WorkDir 'response.json'
 
 # POST a transcription; returns @{ Code = '200'; Body = '...' }.
@@ -62,9 +63,9 @@ Record 4 'Bad token' '401' $r.Code ($r.Code -eq '401')
 $r = Send-Transcription -File (Join-Path $RepoRoot 'README.md')
 Record 5 'Not audio' '400 (or 502)' "$($r.Code) $($r.Body)" ($r.Code -in '400', '502')
 
-# 6. Over 25 MB
+# 6. Over 5 MB
 $r = Send-Transcription -File $bigFile
-Record 6 'Over 25 MB' '413' $r.Code ($r.Code -eq '413')
+Record 6 'Over 5 MB' '413' $r.Code ($r.Code -eq '413')
 
 # 7. Wrong model
 $r = Send-Transcription -ModelName 'whisper-1'

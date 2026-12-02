@@ -4,7 +4,7 @@ Only base_url changes compared with calling OpenAI, which shows the API is
 OpenAI-compatible. Credentials come from the repo's .env and are never printed.
 
 Usage:
-    python scripts/infer_model.py                 # the model's sample1.wav
+    python scripts/infer_model.py                 # samples/sample-below-5MB.m4a
     python scripts/infer_model.py path/to/audio.wav [--language ar]
 Needs: pip install -r requirements/dev.txt (in the repo's venv)
 """
@@ -13,7 +13,6 @@ import argparse
 import json
 import subprocess
 import sys
-import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -23,7 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 MODEL = "CohereLabs/cohere-transcribe-arabic-07-2026"  # must match docker/vllm/compose.yaml
 AUTH0_TOKEN_URL = "https://dev-de5a0qyozcpgq4s1.us.auth0.com/oauth/token"
 AUDIENCE = "https://transcribe-api"
-SAMPLE_URL = f"https://huggingface.co/{MODEL}/resolve/main/examples/sample1.wav"
+DEFAULT_AUDIO = REPO_ROOT / "samples" / "sample-below-5MB.m4a"
 
 
 def dotenv(name: str) -> str:
@@ -46,17 +45,6 @@ def auth0_token() -> str:
         return json.load(res)["access_token"]
 
 
-def sample_audio() -> Path:
-    # Same location as scripts/common.ps1, so the scripts share one download.
-    path = Path(tempfile.gettempdir()) / "transcribe-api" / "sample1.wav"
-    if not path.exists() or path.stat().st_size < 10_000:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(SAMPLE_URL, headers={"Authorization": f"Bearer {dotenv('HF_TOKEN')}"})
-        with urllib.request.urlopen(req, timeout=60) as res:
-            path.write_bytes(res.read())
-    return path
-
-
 def app_ip() -> str:
     out = subprocess.run(
         ["terraform", f"-chdir={REPO_ROOT / 'terraform'}", "output", "-raw", "app_public_ip"],
@@ -69,11 +57,14 @@ def app_ip() -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("audio", nargs="?", type=Path, help="audio file (default: the model's sample1.wav)")
+    parser.add_argument("audio", nargs="?", type=Path, default=DEFAULT_AUDIO,
+                        help=f"audio file (default: {DEFAULT_AUDIO.relative_to(REPO_ROOT)})")
     parser.add_argument("--language", default="ar")
     args = parser.parse_args()
 
-    audio = args.audio or sample_audio()
+    audio = args.audio
+    if not audio.is_file():
+        sys.exit(f"Audio file not found: {audio}")
     base_url = f"http://{app_ip()}:8000/v1"
     client = OpenAI(base_url=base_url, api_key=auth0_token())  # the SDK sends it as the Bearer token
 

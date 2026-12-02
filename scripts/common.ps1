@@ -7,8 +7,7 @@ $RepoRoot = Split-Path $PSScriptRoot -Parent
 $Region   = 'us-east-1'
 $RepoUrl  = 'https://github.com/naderelhadedy/transcribe-api.git'
 $Model    = 'CohereLabs/cohere-transcribe-arabic-07-2026'   # must match docker/vllm/compose.yaml
-$SampleUrl = "https://huggingface.co/$Model/resolve/main/examples/sample1.wav"
-$WorkDir  = Join-Path ([IO.Path]::GetTempPath()) 'transcribe-api'  # sample audio and test files
+$WorkDir  = Join-Path ([IO.Path]::GetTempPath()) 'transcribe-api'  # test responses
 # The repo's venv if it exists (requirements/dev.txt goes there), else python on PATH.
 $Python   = if (Test-Path "$RepoRoot\venv\Scripts\python.exe") { "$RepoRoot\venv\Scripts\python.exe" } else { 'python' }
 
@@ -68,15 +67,4 @@ function Wait-SsmOnline([string]$InstanceId, [int]$TimeoutSec = 600) {
         Start-Sleep -Seconds 15
     }
     throw "$InstanceId did not come Online in SSM within $TimeoutSec s"
-}
-
-# The model's sample audio, downloaded once with the HF token (the model is gated).
-function Get-SampleAudio {
-    New-Item -ItemType Directory -Force $WorkDir | Out-Null
-    $sample = Join-Path $WorkDir 'sample1.wav'
-    if (-not (Test-Path $sample) -or (Get-Item $sample).Length -lt 10000) {
-        $hfToken = Get-DotEnv 'HF_TOKEN'
-        Invoke-WebRequest -Uri $SampleUrl -Headers @{ Authorization = "Bearer $hfToken" } -OutFile $sample
-    }
-    return $sample
 }

@@ -1,6 +1,6 @@
 ---
 name: infer-model
-description: Transcribe one audio file through the deployed API with the OpenAI Python SDK (the model's Arabic sample by default). Optional argument - a path to an audio file.
+description: Transcribe one audio file through the deployed API with the OpenAI Python SDK (samples/sample-below-5MB.m4a by default). Optional argument - a path to an audio file.
 disable-model-invocation: true
 ---
 

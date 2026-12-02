@@ -265,27 +265,15 @@ $TOKEN.Substring(0, 20) + '...'           # should start with eyJ
 Don't paste tokens into a command such as `$TOKEN = "eyJ..."`: PowerShell saves typed
 commands to a plain-text history file. Text typed into `Read-Host` is not saved there.
 
-### Download the sample audio
-
-The model is gated, so the download needs your Hugging Face token. Type it, or read it
-from `.env`:
-
-```powershell
-$hfToken = Read-Host "Hugging Face token" -MaskInput   # starts with hf_
-# or: $hfToken = (Get-Content .env | Where-Object { $_ -like 'HF_TOKEN=*' } | Select-Object -First 1) -replace '^HF_TOKEN=', ''
-
-curl.exe -sL -H "Authorization: Bearer $hfToken" -o sample1.wav `
-  https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026/resolve/main/examples/sample1.wav
-Remove-Variable hfToken
-(Get-Item sample1.wav).Length      # well over 1000 bytes; a tiny file is an error page
-```
-
 ### Transcribe
+
+The test audio is in `samples/`: `sample-below-5MB.m4a` to transcribe, and
+`sample-above-5MB.m4a` for the size-limit check. Run these from the repo root.
 
 ```powershell
 curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" `
   -H "Authorization: Bearer $TOKEN" `
-  -F "file=@sample1.wav" `
+  -F "file=@samples/sample-below-5MB.m4a" `
   -F "model=CohereLabs/cohere-transcribe-arabic-07-2026" `
   -F "language=ar" `
   -o result.json
@@ -310,11 +298,11 @@ To see the HTTP status code too, add `-w "\nHTTP %{http_code}\n"`. If the call f
 | # | Check | Command | Expected |
 | --- | --- | --- | --- |
 | 1 | API is up | `curl.exe -s "http://${APP_IP}:8000/"` | `200` `{"message":"Service is working"}` |
-| 2 | Transcription | `curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" -H "Authorization: Bearer $TOKEN" -F file=@sample1.wav -F model=CohereLabs/cohere-transcribe-arabic-07-2026 -F language=ar` | `200` `{"text":"..."}` |
-| 3 | No token | `curl.exe -s -o NUL -w "%{http_code}\n" "http://${APP_IP}:8000/v1/audio/transcriptions" -F file=@sample1.wav -F model=CohereLabs/cohere-transcribe-arabic-07-2026` | `401` |
+| 2 | Transcription | `curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" -H "Authorization: Bearer $TOKEN" -F file=@samples/sample-below-5MB.m4a -F model=CohereLabs/cohere-transcribe-arabic-07-2026 -F language=ar` | `200` `{"text":"..."}` |
+| 3 | No token | `curl.exe -s -o NUL -w "%{http_code}\n" "http://${APP_IP}:8000/v1/audio/transcriptions" -F file=@samples/sample-below-5MB.m4a -F model=CohereLabs/cohere-transcribe-arabic-07-2026` | `401` |
 | 4 | Bad token | same as 2 with `-H "Authorization: Bearer abc"` | `401` |
 | 5 | Not audio | same as 2 with `-F file=@README.md` | `400` with vLLM's message (`502` if vLLM fails on it internally instead) |
-| 6 | Over 25 MB | `[IO.File]::WriteAllBytes("$PWD\big.bin", [byte[]]::new(27000000))`, then same as 2 with `-F file=@big.bin` | `413` |
+| 6 | Over 5 MB | same as 2 with `-F file=@samples/sample-above-5MB.m4a` | `413` |
 | 7 | Wrong model | same as 2 with `-F model=whisper-1` | `400` `Model 'whisper-1' is not available...` |
 | 8 | Rate limit | `1..7 \| ForEach-Object { curl.exe -s -o NUL -w "%{http_code} " "http://${APP_IP}:8000/v1/audio/transcriptions" -H "Authorization: Bearer $TOKEN" -F file=@README.md -F model=CohereLabs/cohere-transcribe-arabic-07-2026 }` (`README.md` fails fast as audio, but still counts) | The 7th is `429` (wait a minute after other tests, so the bucket is full again) |
 | 9 | vLLM closed to the internet | `$GPU_PUBLIC_IP = aws ec2 describe-instances --region us-east-1 --instance-ids $GPU_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text`, then `curl.exe -s -m 5 "http://${GPU_PUBLIC_IP}:8000/health"` | Times out: the GPU security group only allows the app instance |

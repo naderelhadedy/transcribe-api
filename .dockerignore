@@ -24,3 +24,6 @@ docker/
 docs/
 tests/
 scripts/
+
+# Test audio, used from the laptop only
+samples/
