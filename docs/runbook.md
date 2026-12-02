@@ -50,6 +50,13 @@ Docker is **not** needed locally for this test: the images are built on the inst
 
 Accounts and access:
 
+- **AWS GPU quota (request this first).** New AWS accounts have a quota of 0 vCPUs for
+  G instances, so `terraform apply` fails until AWS raises it.
+  1. Open **Service Quotas → Amazon EC2 → Running On-Demand G and VT instances**
+     (quota code `L-DB2E81BA`) in `us-east-1`.
+  2. Request at least **4 vCPUs**, enough for one g5.xlarge.
+  3. Wait for approval. It can take from a few minutes to a few days. Check the current value with
+     `aws service-quotas get-service-quota --region us-east-1 --service-code ec2 --quota-code L-DB2E81BA --query Quota.Value`.
 - **AWS credentials** (`aws configure` or a profile) that can create VPC, EC2, IAM and SSM
   resources in `us-east-1`. Check with `aws sts get-caller-identity`.
 - **HCP Terraform workspace** for the Terraform state (free tier is enough). Plan and apply

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" font-family="Helvetica, Arial, sans-serif">
+  <!-- Animated life of one request: token, upload, gateway checks, vLLM, text back.
+       One 12 s timeline (SMIL), so every element shares dur="12s" and loops. -->
+  <rect width="960" height="330" rx="14" fill="#ffffff"/>
+
+  <!-- your AWS network -->
+  <rect x="380" y="92" width="560" height="160" rx="12" fill="#F7F3FF" stroke="#8C4FFF" stroke-dasharray="6 4"/>
+  <text x="394" y="86" font-size="11" fill="#8C4FFF">your AWS VPC</text>
+
+  <!-- tracks -->
+  <path d="M200 192 H400 M560 192 H760" stroke="#B8C0CC" stroke-width="2" stroke-dasharray="4 5"/>
+  <path d="M120 70 V110" stroke="#B8C0CC" stroke-width="2" stroke-dasharray="4 5"/>
+  <text x="300" y="180" font-size="10.5" fill="#545B64" text-anchor="middle">POST /v1/audio/transcriptions</text>
+  <text x="660" y="180" font-size="10.5" fill="#545B64" text-anchor="middle">private network :8000</text>
+
+  <!-- boxes -->
+  <rect x="40" y="20" width="160" height="50" rx="10" fill="#F5F7F8" stroke="#7D8998"/>
+  <text x="120" y="42" font-size="13" font-weight="bold" fill="#232F3E" text-anchor="middle">Auth0</text>
+  <text x="120" y="59" font-size="11" fill="#545B64" text-anchor="middle">issues the JWT</text>
+
+  <rect x="40" y="110" width="160" height="120" rx="12" fill="#F5F7F8" stroke="#7D8998"/>
+  <text x="120" y="138" font-size="14" font-weight="bold" fill="#232F3E" text-anchor="middle">API client</text>
+  <text x="120" y="156" font-size="11" fill="#545B64" text-anchor="middle">curl or OpenAI SDK</text>
+
+  <rect x="400" y="110" width="160" height="120" rx="12" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="480" y="138" font-size="14" font-weight="bold" fill="#232F3E" text-anchor="middle">API gateway</text>
+  <text x="480" y="156" font-size="11" fill="#545B64" text-anchor="middle">FastAPI · t3.small</text>
+
+  <rect x="760" y="110" width="160" height="120" rx="12" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="840" y="138" font-size="14" font-weight="bold" fill="#232F3E" text-anchor="middle">vLLM</text>
+  <text x="840" y="156" font-size="11" fill="#545B64" text-anchor="middle">Cohere model · A10G GPU</text>
+
+  <!-- GPU busy glow -->
+  <rect x="760" y="110" width="160" height="120" rx="12" fill="none" stroke="#76B900" stroke-width="4" opacity="0">
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite"
+             values="0;0;1;0.3;1;0.3;0;0" keyTimes="0;0.60;0.63;0.66;0.69;0.71;0.72;1"/>
+  </rect>
+
+  <!-- gateway checks -->
+  <text x="480" y="276" font-size="12" fill="#1D8102" text-anchor="middle" opacity="0">✓ JWT · ✓ rate limit · ✓ ≤ 5 MB
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+             values="0;1;0" keyTimes="0;0.36;0.62"/>
+  </text>
+  <text x="840" y="276" font-size="12" fill="#5A8A00" text-anchor="middle" opacity="0">transcribing…
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+             values="0;1;0" keyTimes="0;0.60;0.72"/>
+  </text>
+
+  <!-- moving items -->
+  <!-- 1. token: Auth0 -> client -->
+  <g opacity="0">
+    <rect x="-20" y="-11" width="40" height="22" rx="11" fill="#F2A900"/>
+    <text x="0" y="4" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">JWT</text>
+    <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M120 58 V122"
+                   keyPoints="0;0;1;1" keyTimes="0;0.02;0.13;1"/>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+             values="1;0" keyTimes="0;0.15"/>
+  </g>
+
+  <!-- 2. audio: client -> gateway (pause for checks) -> vLLM -->
+  <g opacity="0">
+    <rect x="-24" y="-16" width="48" height="32" rx="7" fill="#4F46E5"/>
+    <path d="M-14 0 v0 M-9 -6 v12 M-4 -10 v20 M1 -5 v10 M6 -8 v16 M11 -3 v6 M16 0 v0"
+          stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="0" y="29" font-size="10" fill="#4F46E5" text-anchor="middle">audio.m4a</text>
+    <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M120 192 H480 H840"
+                   keyPoints="0;0;0.5;0.5;1;1" keyTimes="0;0.15;0.35;0.43;0.60;1"/>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+             values="0;1;0" keyTimes="0;0.15;0.60"/>
+  </g>
+
+  <!-- 3. text: vLLM -> gateway -> client -->
+  <g opacity="0">
+    <rect x="-30" y="-16" width="60" height="32" rx="7" fill="#059669"/>
+    <text x="0" y="4" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">{ text }</text>
+    <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M840 192 H120"
+                   keyPoints="0;0;1;1" keyTimes="0;0.72;0.92;1"/>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+             values="0;1" keyTimes="0;0.72"/>
+  </g>
+
+  <!-- step captions -->
+  <g font-size="14" fill="#232F3E" text-anchor="middle">
+    <text x="480" y="314" opacity="0">1 · The client gets a JWT from Auth0 (client credentials)
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="1;0" keyTimes="0;0.15"/></text>
+    <text x="480" y="314" opacity="0">2 · It uploads the audio with the JWT, OpenAI style
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.15;0.35"/></text>
+    <text x="480" y="314" opacity="0">3 · The gateway checks the token, the rate limit and the file size
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.35;0.43"/></text>
+    <text x="480" y="314" opacity="0">4 · It forwards the audio to vLLM over the private network
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.43;0.60"/></text>
+    <text x="480" y="314" opacity="0">5 · The model transcribes the audio on the GPU
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.60;0.72"/></text>
+    <text x="480" y="314" opacity="0">6 · The text comes back in OpenAI's format: {"text": "…"}
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1" keyTimes="0;0.72"/></text>
+  </g>
+</svg>
