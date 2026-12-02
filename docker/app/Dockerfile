@@ -10,7 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Dependencies first, so this layer is reused while only the code changes.
-COPY requirements.txt .
+COPY requirements/prod.txt requirements.txt
 RUN pip install -r requirements.txt
 
 # The app itself, installed as a package (src/ layout from pyproject.toml).

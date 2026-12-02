@@ -1,5 +1,5 @@
 # Keep the API build context small and free of secrets. The build only needs
-# requirements.txt, pyproject.toml and src/.
+# requirements/prod.txt, pyproject.toml and src/.
 
 # Secrets and local config
 .env

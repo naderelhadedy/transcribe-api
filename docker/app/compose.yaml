@@ -5,7 +5,7 @@
 services:
   app:
     build:
-      context: ../.. # repo root, so the Dockerfile can copy src/, pyproject.toml, requirements.txt
+      context: ../.. # repo root, so the Dockerfile can copy src/, pyproject.toml, requirements/prod.txt
       dockerfile: docker/app/Dockerfile
     image: transcribe-api-app:latest # name for the locally built image
     ports:

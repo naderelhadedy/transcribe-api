@@ -13,7 +13,7 @@ dynamic = ["dependencies"]
 transcribe-api = "app.main:main"
 
 [tool.setuptools.dynamic]
-dependencies = {file = ["requirements.txt"]}
+dependencies = {file = ["requirements/prod.txt"]}
 
 [tool.setuptools.packages.find]
 where = ["src"]

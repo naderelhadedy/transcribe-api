@@ -1,0 +1,4 @@
+# Local development: the app's dependencies plus what the scripts in scripts/ need.
+# Install into the repo's venv: venv\Scripts\pip install -r requirements/dev.txt
+-r prod.txt
+openai==3.62.2 # scripts/infer_model.py
