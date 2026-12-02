@@ -27,8 +27,7 @@ is called at any point.
 
 ### Before you start
 
-- [ ] **AWS GPU quota of at least 4 vCPUs** for G instances. New accounts start at 0
-      and approval can take days, so **request it first**.
+- [ ] **AWS GPU quota of at least 4 vCPUs** for G instances.
 - [ ] **HCP Terraform workspace** for the state, in Local execution mode.
 - [ ] **Hugging Face token** whose account has accepted the model's terms.
 - [ ] **Auth0** API and machine-to-machine app.
@@ -43,16 +42,6 @@ Each item is explained step by step in [runbook § 1](docs/runbook.md#1-local-se
 | 🔒 **Data and privacy** | Audio is sent to someone else's servers. | Audio goes from your client to your VPC and nowhere else. |
 | 🎛️ **Control** | The provider picks the model version, the limits and the latency. | You pin the exact model revision, tune the engine, and own the tail latency. |
 
-## Deployment, serving, inference
-
-The project is split into three stages, and each one has its own command:
-
-| Stage | What it means | Here | Command |
-| --- | --- | --- | --- |
-| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | `/provision` → `/deploy-model` |
-| 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | `/serve-model` |
-| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model` · `/e2e-test` |
-
 ## Architecture
 
 ![Architecture](docs/architecture.drawio.svg)
@@ -63,6 +52,16 @@ The project is split into three stages, and each one has its own command:
 
 Details on every resource are in [docs/aws-architecture.md](docs/aws-architecture.md). The diagram is
 an editable draw.io file: open `docs/architecture.drawio.svg` in [draw.io](https://app.diagrams.net).
+
+## Deployment, serving, inference
+
+The project is split into three stages, and each one has its own command:
+
+| Stage | What it means | Here | Command |
+| --- | --- | --- | --- |
+| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | `/provision` → `/deploy-model` |
+| 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | `/serve-model` |
+| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model` · `/e2e-test` |
 
 ## The model and the engine
 
