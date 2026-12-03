@@ -14,7 +14,7 @@ $env:TF_VAR_hf_token = Get-DotEnv 'HF_TOKEN'
 if ($Plan) {
     terraform $tf init -input=false | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'terraform init failed' }
-    terraform $tf plan -destroy -input=false -out=$planFile
+    terraform $tf plan -destroy -input=false "-out=$planFile"
     if ($LASTEXITCODE -ne 0) { throw 'terraform plan -destroy failed' }
     Write-Host "`nPlan saved to terraform/$planFile. Apply it with: pwsh scripts/destroy.ps1 -Apply"
     exit 0
