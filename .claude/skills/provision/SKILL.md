@@ -23,6 +23,12 @@ conversation, even though they invoked the command.
    pwsh -NoProfile -File scripts/provision.ps1 -Apply
    ```
 
+   Run it in the background: the GPU instance can take minutes when AWS is short of
+   g5.xlarge capacity. Watch its output (Monitor) for `[apply NNs]` lines, which the script
+   prints from the first minute on: the AWS errors seen so far, with counts. Show each one
+   to the user as it appears, with what it means (e.g. `InsufficientInstanceCapacity`: no
+   g5.xlarge free in that zone, and AWS keeps retrying), until the apply ends.
+
    It waits until both instances are Online in SSM and prints the IPs and instance IDs.
    If the user says no, delete `terraform/provision.tfplan`.
 

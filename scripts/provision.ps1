@@ -22,8 +22,51 @@ if ($Plan) {
 }
 
 if (-not (Test-Path "$RepoRoot\terraform\$planFile")) { throw 'No saved plan: run with -Plan first' }
-terraform $tf apply -input=false $planFile
-$applied = $LASTEXITCODE
+
+# Terraform's own output streams as usual. The AWS provider's debug log goes to stderr and
+# is only filtered in memory, never saved: it holds request bodies, the HF token among them.
+# If the apply is still running after a minute (no g5.xlarge capacity in the zone, say),
+# the AWS errors in that log are printed every 30 s as "[apply NNs] ..." lines.
+$env:TF_LOG_PROVIDER = 'DEBUG'
+$psi = [Diagnostics.ProcessStartInfo]::new('terraform')
+foreach ($arg in $tf, 'apply', '-input=false', $planFile) { $psi.ArgumentList.Add($arg) }
+$psi.UseShellExecute = $false
+$psi.RedirectStandardError = $true
+$psi.StandardErrorEncoding = [Text.Encoding]::UTF8
+$proc = [Diagnostics.Process]::Start($psi)
+Remove-Item Env:TF_LOG_PROVIDER
+
+$awsErrors = [ordered]@{}   # "Code: Message" -> times seen
+$start = Get-Date
+$nextReport = 60
+$lastReport = ''
+$pending = $proc.StandardError.ReadLineAsync()
+while ($true) {
+    if ($pending.Wait(1000)) {
+        $line = $pending.Result
+        if ($null -eq $line) { break }   # stderr closed: terraform has finished
+        $pending = $proc.StandardError.ReadLineAsync()
+        if ($line -match '^\d{4}-\d\d-\d\dT\S+ \[[A-Z]+\]' -or $line -match '^\s+\|') {
+            if ($line -match '<Code>([^<]+)</Code>(?:\s|\\n)*<Message>([^<]*)</Message>') {
+                $key = "$($Matches[1]): $([Net.WebUtility]::HtmlDecode($Matches[2]))"
+                $awsErrors[$key] = 1 + [int]$awsErrors[$key]
+            }
+        } else {
+            [Console]::Error.WriteLine($line)   # terraform's own messages, errors included
+        }
+    }
+    $elapsed = [int]((Get-Date) - $start).TotalSeconds
+    if ($elapsed -ge $nextReport) {
+        $report = if ($awsErrors.Count) {
+            ($awsErrors.GetEnumerator() | ForEach-Object { "[apply ${elapsed}s] AWS error x$($_.Value): $($_.Key)" }) -join "`n"
+        } else { "[apply ${elapsed}s] still running, no AWS errors so far" }
+        if (($report -replace '\[apply \d+s\]') -ne ($lastReport -replace '\[apply \d+s\]')) { Write-Host $report }
+        $lastReport = $report
+        $nextReport += 30
+    }
+}
+$proc.WaitForExit()
+$applied = $proc.ExitCode
 Remove-Item "$RepoRoot\terraform\$planFile"   # a saved plan is single-use
 if ($applied -ne 0) { throw 'terraform apply failed' }
 
