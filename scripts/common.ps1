@@ -3,6 +3,11 @@
 
 $ErrorActionPreference = 'Stop'
 
+# The AWS CLI writes cp1252 on Windows and fails on characters like '→' in remote output;
+# make it write UTF-8, and PowerShell read its output as UTF-8.
+$env:PYTHONUTF8 = '1'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 $Region   = 'us-east-1'
 $RepoUrl  = 'https://github.com/naderelhadedy/transcribe-api.git'

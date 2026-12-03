@@ -5,10 +5,11 @@ disable-model-invocation: true
 ---
 
 Run with the PowerShell tool, passing the user's file if they gave one ($ARGUMENTS). Use
-the repo's venv Python (`venv\Scripts\python.exe`) if it exists, else `python`:
+the repo's venv Python (`venv\Scripts\python.exe`) if it exists, else `python`. Set
+`PYTHONUTF8=1`, or printing the Arabic text fails with `UnicodeEncodeError` (cp1252 console):
 
 ```
-venv\Scripts\python.exe scripts/infer_model.py $ARGUMENTS
+$env:PYTHONUTF8 = '1'; venv\Scripts\python.exe scripts/infer_model.py $ARGUMENTS
 ```
 
 If `openai` is missing, ask the user before installing the dev requirements into the venv
