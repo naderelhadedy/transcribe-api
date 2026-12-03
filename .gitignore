@@ -18,3 +18,7 @@ htmlcov/
 # Local IDE settings
 .idea/
 .vscode/
+
+# Terraform state outside terraform/ (state lives in HCP Terraform)
+*.tfstate
+*.tfstate.*
