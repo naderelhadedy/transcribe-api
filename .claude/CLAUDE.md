@@ -63,3 +63,34 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## This project
+
+Self-hosted Arabic speech-to-text: `CohereLabs/cohere-transcribe-arabic-07-2026` served by vLLM
+v0.25.1 on a g5.xlarge (A10G) in AWS us-east-1, behind a FastAPI gateway (Auth0 JWT, Redis rate
+limit, 5 MB upload limit) on a t3.small. Terraform state lives in HCP Terraform (workspace
+`transcribe-api`, Local execution). Details: `docs/aws-architecture.md`, `docs/runbook.md`.
+
+### Rules
+- Never run `terraform apply` or `destroy`, or anything else that creates billed resources, unless
+  the user says so in this conversation. `/provision` and `/destroy` ask first; keep it that way.
+- Work in small steps and explain each one. Commit on `main` only, never on a new branch.
+  Commit and push only when asked; commit messages are `type: description`.
+- Never read, print or commit `.env`. The HF token reaches Terraform only as `TF_VAR_hf_token`
+  and the GPU instance only through Parameter Store.
+
+### How things run
+- Tests: `venv\Scripts\python -m pytest -q` (offline: fake Auth0 keys, fakeredis, fake vLLM).
+  A hook runs them after edits to `src/` or `tests/`; CI runs them and `terraform validate`.
+- Deploys clone or pull the repo from GitHub on the instance, so **push before `/deploy-model`
+  or `/serve-model`**, or the old code is deployed.
+- The scripts behind the slash commands are in `scripts/`; `scripts/common.ps1` holds the shared
+  values (region, repo URL, model name).
+
+### Keep these in sync when they change
+- **Model name**: `src/app/config.py`, `docker/vllm/compose.yaml` and `Dockerfile`,
+  `scripts/common.ps1`, `scripts/infer_model.py`, README and docs.
+- **Rate limit** (6/min) and **upload limit** (5 MB): `src/app/config.py` / `endpoints.py`, tests,
+  `scripts/e2e-test.ps1`, README, `docs/rate-limiting.md`, `docs/runbook.md`.
+- **Auth0 domain and audience**: `src/app/config.py`, `scripts/` (token requests), `docs/auth0.md`.
+- **vLLM version**: `docker/vllm/Dockerfile` and README.
