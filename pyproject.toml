@@ -17,3 +17,7 @@ dependencies = {file = ["requirements/prod.txt"]}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
