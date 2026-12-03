@@ -1,9 +1,14 @@
-# Offline checks on every push and pull request: no AWS, Auth0, Redis or GPU is needed.
+# Offline checks on pushes and pull requests to main: no AWS, Auth0, Redis or GPU is needed.
 name: CI
 
+# Skipped when a change only touches docs, samples or Claude Code settings.
 on:
   push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "samples/**", ".claude/**", ".env.example"]
   pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "samples/**", ".claude/**", ".env.example"]
 
 jobs:
   tests:
