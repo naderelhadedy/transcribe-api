@@ -4,8 +4,8 @@ Only base_url changes compared with calling OpenAI, which shows the API is
 OpenAI-compatible. Credentials come from the repo's .env and are never printed.
 
 Usage:
-    python scripts/infer_model.py                 # samples/sample-below-5MB.m4a
-    python scripts/infer_model.py path/to/audio.wav [--language ar]
+    python scripts/call_transcribe_api.py      # samples/sample-below-5MB.m4a
+    python scripts/call_transcribe_api.py path/to/audio.wav [--language ar]
 Needs: pip install -r requirements/dev.txt (in the repo's venv)
 """
 
@@ -45,13 +45,13 @@ def auth0_token() -> str:
         return json.load(res)["access_token"]
 
 
-def app_ip() -> str:
+def tf_output(name: str) -> str:
     out = subprocess.run(
-        ["terraform", f"-chdir={REPO_ROOT / 'terraform'}", "output", "-raw", "app_public_ip"],
+        ["terraform", f"-chdir={REPO_ROOT / 'terraform'}", "output", "-raw", name],
         capture_output=True, text=True,
     )
     if out.returncode != 0 or not out.stdout.strip():
-        sys.exit("terraform output app_public_ip is empty: create the infrastructure first (docs/runbook.md, step 2)")
+        sys.exit(f"terraform output {name} is empty: create the infrastructure first (docs/runbook.md, step 2)")
     return out.stdout.strip()
 
 
@@ -65,7 +65,7 @@ def main() -> None:
     audio = args.audio
     if not audio.is_file():
         sys.exit(f"Audio file not found: {audio}")
-    base_url = f"http://{app_ip()}:8000/v1"
+    base_url = f"http://{tf_output('app_public_ip')}:8000/v1"
     client = OpenAI(base_url=base_url, api_key=auth0_token())  # the SDK sends it as the Bearer token
 
     print(f"POST {base_url}/audio/transcriptions  file={audio.name}  language={args.language}")

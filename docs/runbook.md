@@ -29,7 +29,7 @@ Two PowerShell rules used throughout:
   scoped variable (like `$env:PATH`), so the braces are needed before a colon.
 
 > **Automated:** the end-to-end checks in step 5 are also the Claude Code commands
-> `/infer-model` and `/e2e-test` (see the README).
+> `/call-transcribe-api` and `/run-e2e-tests` (see the README).
 
 > **Cost while it runs:** about **$1.05/hour** in total (g5.xlarge ≈ $1.01, t3.small ≈ $0.02,
 > two public IPv4 addresses, disks). Destroy as soon as you are done (step 6).

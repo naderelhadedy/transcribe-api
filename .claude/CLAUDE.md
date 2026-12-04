@@ -84,13 +84,14 @@ limit, 5 MB upload limit) on a t3.small. Terraform state lives in HCP Terraform 
   A hook runs them after edits to `src/` or `tests/`; CI runs them and `terraform validate`.
 - Deploys clone or pull the repo from GitHub on the instance, so **push before deploying**
   (`docs/runbook.md`, steps 3 and 4), or the old code is deployed.
-- `scripts/` holds the scripts behind `/infer-model` and `/e2e-test`; `scripts/common.ps1` holds
-  their shared values (region, model name).
+- `scripts/` holds the scripts behind `/call-transcribe-api` and `/run-e2e-tests`;
+  `scripts/call_transcribe_api.py` holds their shared values (model name, Auth0 token
+  request) and `run_e2e_tests.py` imports them.
 
 ### Keep these in sync when they change
 - **Model name**: `src/app/config.py`, `docker/vllm/compose.yaml` and `Dockerfile`,
-  `scripts/common.ps1`, `scripts/infer_model.py`, README and docs.
+  `scripts/call_transcribe_api.py`, README and docs.
 - **Rate limit** (6/min) and **upload limit** (5 MB): `src/app/config.py` / `endpoints.py`, tests,
-  `scripts/e2e-test.ps1`, README, `docs/rate-limiting.md`, `docs/runbook.md`.
+  `scripts/run_e2e_tests.py`, README, `docs/rate-limiting.md`, `docs/runbook.md`.
 - **Auth0 domain and audience**: `src/app/config.py`, `scripts/` (token requests), `docs/auth0.md`.
 - **vLLM version**: `docker/vllm/Dockerfile` and README.

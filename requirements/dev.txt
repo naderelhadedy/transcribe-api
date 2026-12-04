@@ -1,6 +1,6 @@
 # Local development: the app's dependencies plus what the scripts in scripts/ need.
 # Install into the repo's venv: venv\Scripts\pip install -r requirements/dev.txt
 -r prod.txt
-openai==3.62.2 # scripts/infer_model.py
+openai==3.62.2 # scripts/call_transcribe_api.py (and run_e2e_tests.py, which reuses it)
 pytest==9.2.0         # tests/
 fakeredis[lua]==2.41.0 # tests/: an in-memory Redis that runs the rate-limit Lua script

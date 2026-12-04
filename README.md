@@ -54,7 +54,7 @@ The project is split into three stages:
 | --- | --- | --- | --- |
 | 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | [Runbook](docs/runbook.md) steps 2–3 |
 | 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | [Runbook](docs/runbook.md) step 4 |
-| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model` · `/e2e-test` |
+| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/call-transcribe-api` · `/run-e2e-tests` |
 
 ## The model and the engine
 
@@ -88,8 +88,8 @@ install the local dependencies with `venv\Scripts\pip install -r requirements/de
 
 | Command | Script | What it does |
 | --- | --- | --- |
-| `/infer-model` | `infer_model.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
-| `/e2e-test` | `e2e-test.ps1` | Runs the runbook's 9 live checks |
+| `/call-transcribe-api` | `call_transcribe_api.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
+| `/run-e2e-tests` | `run_e2e_tests.py` | Runs the runbook's 9 live checks |
 
 > [!TIP]
 > The stack costs about **$1.05/hour** while it runs, mostly the GPU. Tear it down when you are done (runbook step 6).
@@ -127,8 +127,8 @@ result = client.audio.transcriptions.create(
 print(result.text)
 ```
 
-`/infer-model` runs this SDK call for you (see [`scripts/infer_model.py`](scripts/infer_model.py)), and
-`/e2e-test` runs the full set of checks with curl.
+`/call-transcribe-api` runs this SDK call for you (see [`scripts/call_transcribe_api.py`](scripts/call_transcribe_api.py)), and
+`/run-e2e-tests` runs the full set of live checks.
 
 | Field | Required | Notes |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 ---
-name: infer-model
+name: call-transcribe-api
 description: Transcribe one audio file through the deployed API with the OpenAI Python SDK (samples/sample-below-5MB.m4a by default). Optional argument - a path to an audio file.
 disable-model-invocation: true
 ---
@@ -9,7 +9,7 @@ the repo's venv Python (`venv\Scripts\python.exe`) if it exists, else `python`. 
 `PYTHONUTF8=1`, or printing the Arabic text fails with `UnicodeEncodeError` (cp1252 console):
 
 ```
-$env:PYTHONUTF8 = '1'; venv\Scripts\python.exe scripts/infer_model.py $ARGUMENTS
+$env:PYTHONUTF8 = '1'; venv\Scripts\python.exe scripts/call_transcribe_api.py $ARGUMENTS
 ```
 
 If `openai` is missing, ask the user before installing the dev requirements into the venv

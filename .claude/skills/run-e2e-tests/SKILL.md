@@ -1,13 +1,14 @@
 ---
-name: e2e-test
+name: run-e2e-tests
 description: Run the runbook's 9 live checks against the deployed API (status, transcription, auth, bad input, size limit, wrong model, rate limit, vLLM closed to the internet) and report pass/fail.
 disable-model-invocation: true
 ---
 
-Run it with the PowerShell tool (about 2 minutes; it waits 60 s before the rate-limit check):
+Run it with the repo's venv Python (`venv\Scripts\python.exe` on Windows, `venv/bin/python`
+elsewhere), about 2 minutes; it waits 60 s before the rate-limit check:
 
 ```
-pwsh -NoProfile -File scripts/e2e-test.ps1
+venv\Scripts\python.exe scripts/run_e2e_tests.py
 ```
 
 Show the results table. For each FAIL, explain the likely cause using the status-code
