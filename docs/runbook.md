@@ -28,9 +28,8 @@ Two PowerShell rules used throughout:
 - Write **`${APP_IP}:8000`**, not `$APP_IP:8000`. PowerShell reads `$name:...` as a
   scoped variable (like `$env:PATH`), so the braces are needed before a colon.
 
-> **Automated:** each step below is also a script in `scripts/` and a Claude Code command:
-> `/preflight`, `/provision`, `/deploy-model`, `/serve-model`, `/infer-model`, `/e2e-test`,
-> `/destroy` (see the README). This runbook is the manual path and explains each step.
+> **Automated:** the end-to-end checks in step 5 are also the Claude Code commands
+> `/infer-model` and `/e2e-test` (see the README).
 
 > **Cost while it runs:** about **$1.05/hour** in total (g5.xlarge ≈ $1.01, t3.small ≈ $0.02,
 > two public IPv4 addresses, disks). Destroy as soon as you are done (step 6).

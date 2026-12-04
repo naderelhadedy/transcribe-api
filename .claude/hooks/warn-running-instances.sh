@@ -9,5 +9,5 @@ running=$(aws ec2 describe-instances --region us-east-1 \
 [ -z "$running" ] && exit 0
 
 names=$(echo $running | sed 's/ /, /g')
-jq -n --arg msg "AWS instances still running: $names (about \$1.05/h). Run /destroy when you are done." \
+jq -n --arg msg "AWS instances still running: $names (about \$1.05/h). Tear them down when you are done (docs/runbook.md, step 6)." \
   '{systemMessage: $msg}'

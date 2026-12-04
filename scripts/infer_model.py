@@ -51,7 +51,7 @@ def app_ip() -> str:
         capture_output=True, text=True,
     )
     if out.returncode != 0 or not out.stdout.strip():
-        sys.exit("terraform output app_public_ip is empty: run /provision first")
+        sys.exit("terraform output app_public_ip is empty: create the infrastructure first (docs/runbook.md, step 2)")
     return out.stdout.strip()
 
 

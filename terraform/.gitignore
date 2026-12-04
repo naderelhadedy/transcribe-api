@@ -19,5 +19,5 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
-# Saved plans from scripts/provision.ps1 and scripts/destroy.ps1
+# Saved plans (terraform plan -out)
 *.tfplan

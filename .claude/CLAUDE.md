@@ -73,7 +73,7 @@ limit, 5 MB upload limit) on a t3.small. Terraform state lives in HCP Terraform 
 
 ### Rules
 - Never run `terraform apply` or `destroy`, or anything else that creates billed resources, unless
-  the user says so in this conversation. `/provision` and `/destroy` ask first; keep it that way.
+  the user says so in this conversation. Show the plan first, and apply only after the user's yes.
 - Work in small steps and explain each one. Commit on `main` only, never on a new branch.
   Commit and push only when asked; commit messages are `type: description`.
 - Never read, print or commit `.env`. The HF token reaches Terraform only as `TF_VAR_hf_token`
@@ -82,10 +82,10 @@ limit, 5 MB upload limit) on a t3.small. Terraform state lives in HCP Terraform 
 ### How things run
 - Tests: `venv\Scripts\python -m pytest -q` (offline: fake Auth0 keys, fakeredis, fake vLLM).
   A hook runs them after edits to `src/` or `tests/`; CI runs them and `terraform validate`.
-- Deploys clone or pull the repo from GitHub on the instance, so **push before `/deploy-model`
-  or `/serve-model`**, or the old code is deployed.
-- The scripts behind the slash commands are in `scripts/`; `scripts/common.ps1` holds the shared
-  values (region, repo URL, model name).
+- Deploys clone or pull the repo from GitHub on the instance, so **push before deploying**
+  (`docs/runbook.md`, steps 3 and 4), or the old code is deployed.
+- `scripts/` holds the scripts behind `/infer-model` and `/e2e-test`; `scripts/common.ps1` holds
+  their shared values (region, model name).
 
 ### Keep these in sync when they change
 - **Model name**: `src/app/config.py`, `docker/vllm/compose.yaml` and `Dockerfile`,

@@ -48,12 +48,12 @@ an editable draw.io file: open `docs/architecture.drawio.svg` in [draw.io](https
 
 ## Deployment, serving, inference
 
-The project is split into three stages, and each one has its own command:
+The project is split into three stages:
 
-| Stage | What it means | Here | Command |
+| Stage | What it means | Here | How |
 | --- | --- | --- | --- |
-| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | `/provision` → `/deploy-model` |
-| 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | `/serve-model` |
+| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | [Runbook](docs/runbook.md) steps 2–3 |
+| 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | [Runbook](docs/runbook.md) step 4 |
 | 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/infer-model` · `/e2e-test` |
 
 ## The model and the engine
@@ -79,30 +79,20 @@ image (CUDA 13), extended with the audio extras the model needs, following the
 
 ## Getting started
 
-There are two ways to go from an empty AWS account to a real transcription. Both run the same steps.
+The **[runbook](docs/runbook.md)** goes from an empty AWS account to a real transcription, with a
+check after each step, and covers the teardown. Deploys pull the code from GitHub, so push your
+changes before deploying.
 
-**Option A: Claude Code commands (automated).** Copy `.env.example` to `.env` and fill in
-`HF_TOKEN`, `AUTH0_CLIENT_ID` and `AUTH0_CLIENT_SECRET`. Install the local dependencies into the repo's venv with
-`venv\Scripts\pip install -r requirements/dev.txt`. Then run the commands in order:
+Once the API is up, two Claude Code commands test it (copy `.env.example` to `.env` first, and
+install the local dependencies with `venv\Scripts\pip install -r requirements/dev.txt`):
 
-| # | Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Script | What it does |
-| --- | --- | --- | --- |
-| 1 | `/preflight` | `preflight.ps1` | Read-only checks: tools, AWS credentials, GPU quota, HCP login, `.env`, model access, Auth0 |
-| 2 | `/provision` | `provision.ps1 -Plan`, then `-Apply` | Terraform plan, your confirmation, then apply; waits for SSM |
-| 3 | `/deploy-model` | `deploy-model.ps1` | Builds and starts vLLM on the GPU instance over SSM Run Command |
-| 4 | `/serve-model` | `serve-model.ps1` | Builds and starts the API and Redis on the app instance |
-| 5 | `/infer-model` | `infer_model.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
-| 6 | `/e2e-test` | `e2e-test.ps1` | Runs the runbook's 9 live checks |
-| 7 | `/destroy` | `destroy.ps1 -Plan`, then `-Apply` | Destroy plan, your confirmation, then destroy; checks nothing is left |
-
-Without Claude Code, run the scripts directly, e.g. `pwsh scripts/preflight.ps1`. Deploys pull the
-code from GitHub, so push your changes before `/deploy-model` or `/serve-model`.
-
-**Option B: the runbook (manual).** The **[runbook](docs/runbook.md)** walks through every command by
-hand, with a check after each step, and covers the teardown.
+| Command | Script | What it does |
+| --- | --- | --- |
+| `/infer-model` | `infer_model.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
+| `/e2e-test` | `e2e-test.ps1` | Runs the runbook's 9 live checks |
 
 > [!TIP]
-> The stack costs about **$1.05/hour** while it runs, mostly the GPU. Run `/destroy` when you are done.
+> The stack costs about **$1.05/hour** while it runs, mostly the GPU. Tear it down when you are done (runbook step 6).
 
 ## Try it
 
