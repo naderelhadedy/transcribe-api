@@ -70,26 +70,28 @@ image (CUDA 13), extended with the audio extras the model needs, following the
 
 ## Setup
 
+### Prerequisites
+
 - ☁️ **AWS GPU quota of at least 4 vCPUs** for G instances.
 - 🗄️ **HCP Terraform workspace** for the state, in Local execution mode.
 - 🤗 **Hugging Face token** whose account has accepted the model's terms.
 - 🔐 **Auth0** API and machine-to-machine app.
 
-Each item is explained step by step in [runbook § 1](docs/runbook.md#1-local-setup-once).
+> [!IMPORTANT]
+> 📘 Follow the **[runbook](docs/runbook.md)** for more details and for setup steps.
 
-## Deploy and test
+<details>
+<summary><b>Claude Code skills</b></summary>
 
-The **[runbook](docs/runbook.md)** goes from an empty AWS account to a real transcription, with a
-check after each step, and covers the teardown. Deploys pull the code from GitHub, so push your
-changes before deploying.
-
-Once the API is up, two Claude Code commands test it (copy `.env.example` to `.env` first, and
+Once the API is up, two Claude Code skills test it (copy `.env.example` to `.env` first, and
 install the local dependencies with `venv\Scripts\pip install -r requirements/dev.txt`):
 
-| Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Script | What it does |
-| --- | --- | --- |
-| `/call-transcribe-api` | `call_transcribe_api.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
-| `/run-e2e-tests` | `run_e2e_tests.py` | Runs the runbook's 9 live checks |
+- `/call-transcribe-api` (`scripts/call_transcribe_api.py [audio]`):
+  transcribes a file through the API with the OpenAI SDK.
+- `/run-e2e-tests` (`scripts/run_e2e_tests.py`):
+  runs the runbook's 9 live checks.
+
+</details>
 
 > [!TIP]
 > The stack costs about **$1.05/hour** while it runs, mostly the GPU. Tear it down when you are done (runbook step 6).
@@ -156,8 +158,8 @@ src/app/       FastAPI gateway: endpoints, Auth0 JWT validation, rate limit, vLL
 docker/vllm/   vLLM image (official image + audio extras) and compose file
 docker/app/    API image and compose file (with Redis)
 terraform/     AWS infrastructure: VPC, instances, IAM, Parameter Store
-scripts/       Scripts behind the slash commands
-.claude/       Claude Code slash commands (skills)
+scripts/       Scripts behind the Claude Code skills
+.claude/       Claude Code skills, hooks and settings
 samples/       Test audio, below and above the 5 MB limit
 docs/          Runbook, architecture, Auth0 and rate-limiting guides
 ```

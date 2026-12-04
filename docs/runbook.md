@@ -28,7 +28,7 @@ Two PowerShell rules used throughout:
 - Write **`${APP_IP}:8000`**, not `$APP_IP:8000`. PowerShell reads `$name:...` as a
   scoped variable (like `$env:PATH`), so the braces are needed before a colon.
 
-> **Automated:** the end-to-end checks in step 5 are also the Claude Code commands
+> **Automated:** the end-to-end checks in step 5 are also the Claude Code skills
 > `/call-transcribe-api` and `/run-e2e-tests` (see the README).
 
 > **Cost while it runs:** about **$1.05/hour** in total (g5.xlarge ≈ $1.01, t3.small ≈ $0.02,
