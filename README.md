@@ -41,11 +41,11 @@ an editable draw.io file: open `docs/architecture.drawio.svg` in [draw.io](https
 
 The project is split into three stages:
 
-| Stage | What it means | Here | How |
-| --- | --- | --- | --- |
-| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face | [Runbook](docs/runbook.md) steps 2–3 |
-| 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes | [Runbook](docs/runbook.md) step 4 |
-| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK | `/call-transcribe-api` · `/run-e2e-tests` |
+| Stage | What it means | Here |
+| --- | --- | --- |
+| 🚀 **Model deployment** | Getting the model running on hardware: GPU, drivers, weights, inference engine | vLLM on a g5.xlarge loads the Cohere model from Hugging Face |
+| 🌐 **Model serving** | Exposing the running model as a secure, reliable API | FastAPI gateway: Auth0 JWT, rate limit, upload limit, OpenAI-compatible routes |
+| 🎯 **Model inference** | Sending real input and getting predictions back | Audio in, Arabic text out, via curl or the OpenAI SDK |
 
 ## The model and the engine
 
@@ -86,7 +86,7 @@ changes before deploying.
 Once the API is up, two Claude Code commands test it (copy `.env.example` to `.env` first, and
 install the local dependencies with `venv\Scripts\pip install -r requirements/dev.txt`):
 
-| Command | Script | What it does |
+| Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Script | What it does |
 | --- | --- | --- |
 | `/call-transcribe-api` | `call_transcribe_api.py [audio]` | Transcribes a file through the API with the OpenAI SDK |
 | `/run-e2e-tests` | `run_e2e_tests.py` | Runs the runbook's 9 live checks |
