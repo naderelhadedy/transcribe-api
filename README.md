@@ -23,24 +23,17 @@
 
 The goal of this project is to **self-host a model end to end**: the weights, the inference
 engine and the audio all stay on infrastructure you control. No third-party transcription API
-is called at any point.
+is called at any point. The goal of self-hosting is lower cost at scale, data that never leaves
+your network, and full control over the model, the engine and the latency.
 
 ### Before you start
 
-- [ ] **AWS GPU quota of at least 4 vCPUs** for G instances.
-- [ ] **HCP Terraform workspace** for the state, in Local execution mode.
-- [ ] **Hugging Face token** whose account has accepted the model's terms.
-- [ ] **Auth0** API and machine-to-machine app.
+- ☁️ **AWS GPU quota of at least 4 vCPUs** for G instances.
+- 🗄️ **HCP Terraform workspace** for the state, in Local execution mode.
+- 🤗 **Hugging Face token** whose account has accepted the model's terms.
+- 🔐 **Auth0** API and machine-to-machine app.
 
 Each item is explained step by step in [runbook § 1](docs/runbook.md#1-local-setup-once).
-
-## Why self-host?
-
-| | Calling a hosted API | Self-hosting |
-| --- | --- | --- |
-| 💰 **Cost at scale** | Billed per minute of audio, so the bill grows with every request. | You pay for the GPU by the hour. Past a certain volume, that is cheaper. |
-| 🔒 **Data and privacy** | Audio is sent to someone else's servers. | Audio goes from your client to your VPC and nowhere else. |
-| 🎛️ **Control** | The provider picks the model version, the limits and the latency. | You pin the exact model revision, tune the engine, and own the tail latency. |
 
 ## Architecture
 
