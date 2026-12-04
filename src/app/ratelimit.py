@@ -1,7 +1,7 @@
 """Per-caller rate limit with a token bucket, kept in Redis.
 
 Each caller has a bucket of LIMIT tokens that refills at LIMIT tokens per minute
-(6 per minute: 1 token every 10 seconds). A request takes one token; an empty
+(3 per minute: 1 token every 20 seconds). A request takes one token; an empty
 bucket means 429. Unlike counting per clock minute, a caller can never burst past
 LIMIT, even across a minute boundary.
 """

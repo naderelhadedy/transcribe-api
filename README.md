@@ -143,8 +143,8 @@ print(result.text)
 
 - Errors use OpenAI's format: `{"error": {"message", "type", "param", "code"}}`.
 - Uploads over 5 MB get `413`, before anything is sent to the GPU.
-- Each calling app (Auth0 client ID) may send 6 requests per minute: a burst of up to 6, then 1 more
-  every 10 seconds (a token bucket). Over that, the API answers `429` with a `Retry-After` header.
+- Each calling app (Auth0 client ID) may send 3 requests per minute: a burst of up to 3, then 1 more
+  every 20 seconds (a token bucket). Over that, the API answers `429` with a `Retry-After` header.
   See [docs/rate-limiting.md](docs/rate-limiting.md).
 
 </details>

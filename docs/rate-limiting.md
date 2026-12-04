@@ -1,7 +1,7 @@
 # Rate limiting
 
 Each calling app (identified by its Auth0 client ID, the token's `azp` claim) may
-send **6 requests per minute**: a burst of up to 6, then 1 more every 10 seconds.
+send **3 requests per minute**: a burst of up to 3, then 1 more every 20 seconds.
 Over that, the API answers `429` with a `Retry-After` header saying how many
 seconds to wait.
 
@@ -11,22 +11,22 @@ lives in the Redis container from [`docker/app/compose.yaml`](../docker/app/comp
 
 ## The idea: a jar of coins
 
-Think of each caller as having a jar that holds at most 6 coins.
+Think of each caller as having a jar that holds at most 3 coins.
 
 - Every request costs 1 coin.
-- The jar refills by itself: 1 coin every 10 seconds, but never more than 6.
+- The jar refills by itself: 1 coin every 20 seconds, but never more than 3.
 - If the jar has a coin, the request goes through. If it's empty, the caller gets
   a `429` telling them how long until the next coin.
 
-Nothing actually adds coins every 10 seconds. Redis only remembers two things per
+Nothing actually adds coins every 20 seconds. Redis only remembers two things per
 caller: how many coins were left, and when the last request came. When a new
 request arrives, the script does this:
 
-1. **Look:** "Last time you had 2 coins, 30 seconds ago."
-2. **Refill:** "30 seconds = 3 new coins, so 5 now" (capped at 6).
-3. **Pay:** "Take 1 coin, so 4 left. Request allowed." (If the jar had 0,
+1. **Look:** "Last time you had 1 coin, 40 seconds ago."
+2. **Refill:** "40 seconds = 2 new coins, so 3 now" (capped at 3).
+3. **Pay:** "Take 1 coin, so 2 left. Request allowed." (If the jar had 0,
    refuse instead.)
-4. **Write down:** "4 coins, at this time," ready for the next request.
+4. **Write down:** "2 coins, at this time," ready for the next request.
 
 It runs inside Redis because Redis does all four steps in one go. Two requests
 arriving at the same moment can't both spend the last coin.
@@ -56,8 +56,8 @@ Inside the script, plain Lua (variables, `if`, maths) runs as ordinary code.
 ### Inputs (the values Python sent)
 
 ```lua
-local size = tonumber(ARGV[1])   -- jar size: 6
-local rate = tonumber(ARGV[2])   -- coins per second: 0.1
+local size = tonumber(ARGV[1])   -- jar size: 3
+local rate = tonumber(ARGV[2])   -- coins per second: 0.05
 local now  = tonumber(ARGV[3])   -- current time in seconds
 ```
 
@@ -79,7 +79,7 @@ from the caller's record. `KEYS[1]` is the record's name, such as
 
 ```
 HMGET ratelimit:abc123 tokens time
-1) "2"
+1) "1"
 2) "1000"
 ```
 
@@ -92,8 +92,8 @@ and "now".
 tokens = math.min(size, tokens + (now - last) * rate)
 ```
 
-`(now - last) * rate` is the seconds passed × 0.1, which gives the coins earned.
-Those are added to the old count, and `math.min(size, ...)` caps it at 6. This
+`(now - last) * rate` is the seconds passed × 0.05, which gives the coins earned.
+Those are added to the old count, and `math.min(size, ...)` caps it at 3. This
 step is plain maths: no Redis command.
 
 ### 3. Pay: "take 1 coin if there is one"
@@ -120,7 +120,7 @@ redis.call("EXPIRE", KEYS[1], math.ceil(size / rate))
 Two more Redis commands. In `redis-cli` they'd be:
 
 ```
-HSET   ratelimit:abc123 tokens 4 time 1030
+HSET   ratelimit:abc123 tokens 2 time 1040
 EXPIRE ratelimit:abc123 60
 ```
 
@@ -149,7 +149,7 @@ _TAKE_TOKEN = _redis.register_script("""...the Lua code...""")
 
 allowed, retry_after = await _TAKE_TOKEN(
     keys=["ratelimit:abc123"],                  # → KEYS[1]
-    args=[6, 0.1, time.time()],                 # → ARGV[1], ARGV[2], ARGV[3]
+    args=[3, 0.05, time.time()],                # → ARGV[1], ARGV[2], ARGV[3]
 )
 ```
 

@@ -296,7 +296,7 @@ To see the HTTP status code too, add `-w "\nHTTP %{http_code}\n"`. If the call f
 | `401` | Token missing, expired, or for another audience (it must be `https://transcribe-api`) |
 | `403` | The M2M app lacks `transcribe:access` ([auth0.md](auth0.md)) |
 | `502` | The app can't reach vLLM: check `docker compose logs` on both instances |
-| `429` | Over the rate limit (6 requests per minute per M2M app, 1 more every 10 s): wait the seconds in `Retry-After` |
+| `429` | Over the rate limit (3 requests per minute per M2M app, 1 more every 20 s): wait the seconds in `Retry-After` |
 | `504` | Audio longer than the 300-second limit |
 
 ### More checks
@@ -309,8 +309,8 @@ To see the HTTP status code too, add `-w "\nHTTP %{http_code}\n"`. If the call f
 | 4 | Bad token | same as 2 with `-H "Authorization: Bearer abc"` | `401` |
 | 5 | Not audio | same as 2 with `-F file=@README.md` | `400` with vLLM's message (`502` if vLLM fails on it internally instead) |
 | 6 | Over 5 MB | same as 2 with `-F file=@samples/sample-above-5MB.m4a` | `413` |
-| 7 | Wrong model | same as 2 with `-F model=whisper-1` | `400` `Model 'whisper-1' is not available...` |
-| 8 | Rate limit | `1..7 \| ForEach-Object { curl.exe -s -o NUL -w "%{http_code} " "http://${APP_IP}:8000/v1/audio/transcriptions" -H "Authorization: Bearer $TOKEN" -F file=@README.md -F model=CohereLabs/cohere-transcribe-arabic-07-2026 }` (`README.md` fails fast as audio, but still counts) | The 7th is `429` (wait a minute after other tests, so the bucket is full again) |
+| 7 | Wrong model | same as 2 with `-F model=whisper-1` | `400` `Model 'whisper-1' is not available...` (checks 2, 5, 6 and 7 each use a rate-limit token: on a `429`, wait the `Retry-After` seconds and rerun) |
+| 8 | Rate limit | `1..4 \| ForEach-Object { curl.exe -s -o NUL -w "%{http_code} " "http://${APP_IP}:8000/v1/audio/transcriptions" -H "Authorization: Bearer $TOKEN" -F file=@README.md -F model=CohereLabs/cohere-transcribe-arabic-07-2026 }` (`README.md` fails fast as audio, but still counts) | The 4th is `429` (wait a minute after other tests, so the bucket is full again) |
 | 9 | vLLM closed to the internet | `$GPU_PUBLIC_IP = aws ec2 describe-instances --region us-east-1 --instance-ids $GPU_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text`, then `curl.exe -s -m 5 "http://${GPU_PUBLIC_IP}:8000/health"` | Times out: the GPU security group only allows the app instance |
 
 ---

@@ -54,8 +54,8 @@ caller. Use it as the tenant key.
 
 - [ ] Meter audio seconds processed per caller (like "token-based metering",
       with seconds as the unit).
-- [x] Rate-limit by caller with a Redis token bucket: 6 requests per minute,
-      refilled 1 every 10 seconds (`src/app/ratelimit.py`).
+- [x] Rate-limit by caller with a Redis token bucket: 3 requests per minute,
+      refilled 1 every 20 seconds (`src/app/ratelimit.py`).
 
 ## 5. Timeouts, retries and idempotency
 

@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     vllm_model: str = "CohereLabs/cohere-transcribe-arabic-07-2026"
     # Set by docker/app/compose.yaml; the default suits a local Redis.
     redis_url: str = "redis://localhost:6379/0"
-    rate_limit_per_minute: int = 6
+    rate_limit_per_minute: int = 3
 
 
 @lru_cache

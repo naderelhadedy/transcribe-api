@@ -18,7 +18,7 @@ If `openai` is missing, ask the user before installing the dev requirements into
 Show the transcription text. Errors come back from the SDK with the HTTP status:
 - 401: Auth0 token rejected (wrong audience, or credentials in `.env` are for another app)
 - 403: the M2M app lacks `transcribe:access` (`docs/auth0.md`)
-- 429: rate limit (6 per minute per caller); wait and retry
+- 429: rate limit (3 per minute per caller); wait the seconds in `Retry-After` and retry
 - 502 or 504: the app cannot reach vLLM, or the audio is longer than 300 s
 
 Never print the Auth0 token or the contents of `.env`.

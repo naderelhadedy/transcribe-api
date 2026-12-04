@@ -6,7 +6,8 @@ are never printed.
 
 Usage:
     python scripts/run_e2e_tests.py  # exit code 1 if any check fails
-Takes about 2 minutes: it waits 60 s before the rate-limit check so the bucket is full.
+Takes 2-3 minutes: it waits for rate-limit tokens between checks, and 60 s before the
+rate-limit check so the bucket is full.
 Needs: pip install -r requirements/dev.txt (in the repo's venv)
 """
 
@@ -24,15 +25,26 @@ REGION = "us-east-1"
 SAMPLE = REPO_ROOT / "samples" / "sample-below-5MB.m4a"
 BIG_FILE = REPO_ROOT / "samples" / "sample-above-5MB.m4a"  # over the API's 5 MB limit
 NOT_AUDIO = REPO_ROOT / "README.md"
+RATE_LIMIT = 3  # requests per minute per caller, as in src/app/config.py
 
 
-def send(url: str, token: str | None, file: Path = SAMPLE, model: str = MODEL) -> tuple[str, str]:
-    """POST a transcription; returns (status code, body)."""
+def send(url: str, token: str | None, file: Path = SAMPLE, model: str = MODEL,
+         wait_if_limited: bool = True) -> tuple[str, str]:
+    """POST a transcription; returns (status code, body).
+
+    Checks 2-7 each spend a rate-limit token, more than the bucket holds, so on a 429
+    this waits the Retry-After seconds and tries again, unless wait_if_limited is False.
+    """
     headers = {"Authorization": f"Bearer {token}"} if token else {}
-    with file.open("rb") as f:
-        r = httpx.post(url, headers=headers, timeout=360,
-                       files={"file": (file.name, f)}, data={"model": model, "language": "ar"})
-    return str(r.status_code), r.text
+    while True:
+        with file.open("rb") as f:
+            r = httpx.post(url, headers=headers, timeout=360,
+                           files={"file": (file.name, f)}, data={"model": model, "language": "ar"})
+        if r.status_code != 429 or not wait_if_limited:
+            return str(r.status_code), r.text
+        wait = int(r.headers.get("Retry-After", "20"))
+        print(f"  rate limited, waiting {wait} s...", flush=True)
+        time.sleep(wait)
 
 
 def status(url: str, timeout: float) -> str:
@@ -91,11 +103,12 @@ def main() -> None:
     code, body = send(url, token, model="whisper-1")
     record("Wrong model", "400", f"{code} {body}", code == "400" and "not available" in body)
 
-    # 8. Rate limit: 6 per minute per caller, so with a full bucket the 7th request is refused.
+    # 8. Rate limit: with a full bucket, the request after the first RATE_LIMIT is refused.
     print("Waiting 60 s so the rate-limit bucket is full again...", flush=True)
     time.sleep(60)
-    codes = [send(url, token, file=NOT_AUDIO)[0] for _ in range(7)]
-    record("Rate limit", "7th is 429", " ".join(codes), codes[6] == "429" and codes[0] != "429")
+    codes = [send(url, token, file=NOT_AUDIO, wait_if_limited=False)[0] for _ in range(RATE_LIMIT + 1)]
+    record("Rate limit", f"{RATE_LIMIT + 1}th is 429", " ".join(codes),
+           codes[-1] == "429" and codes[0] != "429")
 
     # 9. vLLM closed to the internet
     gpu_ip = subprocess.run(

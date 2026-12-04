@@ -91,7 +91,7 @@ limit, 5 MB upload limit) on a t3.small. Terraform state lives in HCP Terraform 
 ### Keep these in sync when they change
 - **Model name**: `src/app/config.py`, `docker/vllm/compose.yaml` and `Dockerfile`,
   `scripts/call_transcribe_api.py`, README and docs.
-- **Rate limit** (6/min) and **upload limit** (5 MB): `src/app/config.py` / `endpoints.py`, tests,
+- **Rate limit** (3/min) and **upload limit** (5 MB): `src/app/config.py` / `endpoints.py`, tests,
   `scripts/run_e2e_tests.py`, README, `docs/rate-limiting.md`, `docs/runbook.md`.
 - **Auth0 domain and audience**: `src/app/config.py`, `scripts/` (token requests), `docs/auth0.md`.
 - **vLLM version**: `docker/vllm/Dockerfile` and README.

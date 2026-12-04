@@ -5,7 +5,8 @@ disable-model-invocation: true
 ---
 
 Run it with the repo's venv Python (`venv\Scripts\python.exe` on Windows, `venv/bin/python`
-elsewhere), about 2 minutes; it waits 60 s before the rate-limit check:
+elsewhere), 2-3 minutes; it waits for rate-limit tokens between checks, and 60 s before
+the rate-limit check:
 
 ```
 venv\Scripts\python.exe scripts/run_e2e_tests.py
