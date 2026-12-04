@@ -2,7 +2,9 @@
 name: CI
 
 # Skipped when a change only touches docs, samples or Claude Code settings.
+# Run it by hand from the Actions tab: CI > Run workflow.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore: ["**.md", "docs/**", "samples/**", ".claude/**", ".env.example"]
