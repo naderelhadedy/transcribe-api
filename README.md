@@ -77,14 +77,6 @@ image (CUDA 13), extended with the audio extras the model needs, following the
 [vLLM Docker guide](https://docs.vllm.ai/en/latest/deployment/docker/). See
 [`docker/vllm/`](docker/vllm/).
 
-| Engine setting | Why |
-| --- | --- |
-| `--revision=c3e911b…` | Pins the weights and the processor code to one commit |
-| `--trust-remote-code` | The audio processor ships as Python code in the model repo |
-| `--dtype=bfloat16` | The model's native type; the A10G (Ampere) supports it |
-| `ipc: host` | vLLM's processes share memory, and Docker's default is too small |
-| `HF_TOKEN_PATH` | The token is read from a file, so it is never an environment value |
-
 ## Getting started
 
 There are two ways to go from an empty AWS account to a real transcription. Both run the same steps.
