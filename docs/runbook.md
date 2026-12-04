@@ -286,7 +286,8 @@ curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" `
 code result.json                   # or: notepad result.json
 ```
 
-Expected: `{"text":"..."}` (vLLM may add a `usage` field). Errors come back as
+Expected: `{"text":"...","usage":{"type":"duration","seconds":...}}` (`seconds` is the
+audio's length). Errors come back as
 `{"error":{"message":"...","type":"...","param":...,"code":null}}`.
 
 To see the HTTP status code too, add `-w "\nHTTP %{http_code}\n"`. If the call fails:

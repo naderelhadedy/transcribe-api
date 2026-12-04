@@ -112,8 +112,16 @@ curl -X POST "http://<app_public_ip>:8000/v1/audio/transcriptions" \
 ```
 
 ```json
-{ "text": "..." }
+{
+  "text": "...",
+  "usage": {
+    "type": "duration",
+    "seconds": ...
+  }
+}
 ```
+
+`usage` is the audio's length in seconds, the same field OpenAI's API returns.
 
 **With the OpenAI SDK**: only `base_url` changes.
 
