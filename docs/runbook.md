@@ -286,7 +286,7 @@ curl.exe -s "http://${APP_IP}:8000/v1/audio/transcriptions" `
 code result.json                   # or: notepad result.json
 ```
 
-Expected: `{"text":"...","usage":{"type":"duration","seconds":...}}` (`seconds` is the
+Expected: `{"text":"<string>","usage":{"type":"duration","seconds":<int>}}` (`seconds` is the
 audio's length). Errors come back as
 `{"error":{"message":"...","type":"...","param":...,"code":null}}`.
 

@@ -113,10 +113,10 @@ curl -X POST "http://<app_public_ip>:8000/v1/audio/transcriptions" \
 
 ```json
 {
-  "text": "...",
+  "text": "<string>",
   "usage": {
     "type": "duration",
-    "seconds": ...
+    "seconds": <int>
   }
 }
 ```
