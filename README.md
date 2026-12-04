@@ -113,10 +113,10 @@ curl -X POST "http://<app_public_ip>:8000/v1/audio/transcriptions" \
 
 ```json
 {
-  "text": "<string>",
+  "text": " طور نفسك وحده من اهم اهم اهم الشغلات اللي احنا كلياتنا لازم نعملها ...",
   "usage": {
     "type": "duration",
-    "seconds": <int>
+    "seconds": 25
   }
 }
 ```
